@@ -1,5 +1,5 @@
 import { CATEGORIES, PRODUCTS, getCategory } from "../data.js";
-import { $, esc, productCard, categoryUrl } from "../ui.js";
+import { $, esc, productCard, categoryUrl, carousel } from "../ui.js";
 import { initLayout } from "../layout.js";
 
 initLayout();
@@ -51,3 +51,4 @@ render();
 // Frequently bought
 const also = PRODUCTS.filter((p) => p.featured && p.category !== cat?.slug).concat(PRODUCTS.filter((p) => p.category === "packs")).filter((p, i, a) => a.indexOf(p) === i).slice(0, 6);
 $("#also").innerHTML = also.map((p) => productCard(p)).join("");
+carousel($("#also"));

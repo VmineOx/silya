@@ -1,6 +1,6 @@
 import { CONFIG } from "../config.js";
 import { PRODUCTS, getProduct, getCategory } from "../data.js";
-import { $, $$, esc, icon, price, productCard, gallery, swatchBg, categoryUrl, track } from "../ui.js";
+import { $, $$, esc, icon, price, productCard, gallery, swatchBg, categoryUrl, track, carousel } from "../ui.js";
 import { initLayout } from "../layout.js";
 import { openOrder } from "../order.js";
 
@@ -116,6 +116,7 @@ function render() {
   // Related + why
   const related = PRODUCTS.filter((x) => x.slug !== p.slug && (x.category === p.category || x.category === "packs" || x.featured)).slice(0, 6);
   $("#more").innerHTML = related.map((x) => productCard(x)).join("");
+  carousel($("#more"));
   $("#why").innerHTML = [
     ["cash", "Achetez sereinement", "Vous ne payez qu'à la réception de votre colis, en espèces."],
     ["heart", "Une équipe à votre écoute", "Nous vous appelons pour confirmer et répondons sur WhatsApp."],

@@ -124,6 +124,57 @@ export function productCard(p, { eager = false } = {}) {
   </article>`;
 }
 
+// ── Carousel: arrows + mouse drag for a .scroller ────────────
+export function carousel(scroller) {
+  const wrap = document.createElement("div");
+  wrap.className = "carousel";
+  scroller.before(wrap);
+  wrap.append(scroller);
+  wrap.insertAdjacentHTML("beforeend",
+    `<button class="carousel__btn carousel__btn--prev" type="button" aria-label="Produits précédents">${icon("chevron-left", 20)}</button>
+     <button class="carousel__btn carousel__btn--next" type="button" aria-label="Produits suivants">${icon("chevron-right", 20)}</button>`);
+  const prev = $(".carousel__btn--prev", wrap), next = $(".carousel__btn--next", wrap);
+  const step = () => scroller.clientWidth * 0.8;
+  prev.addEventListener("click", () => scroller.scrollBy({ left: -step() }));
+  next.addEventListener("click", () => scroller.scrollBy({ left: step() }));
+
+  const update = () => {
+    const max = scroller.scrollWidth - scroller.clientWidth - 2;
+    prev.disabled = scroller.scrollLeft <= 2;
+    next.disabled = scroller.scrollLeft >= max;
+  };
+  scroller.addEventListener("scroll", update, { passive: true });
+  addEventListener("resize", update);
+  update();
+
+  // Drag with the mouse (touch already scrolls natively)
+  let startX = 0, startLeft = 0, moved = false, down = false;
+  scroller.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    down = true; moved = false; startX = e.clientX; startLeft = scroller.scrollLeft;
+  });
+  addEventListener("pointermove", (e) => {
+    if (!down) return;
+    const dx = e.clientX - startX;
+    if (!moved && Math.abs(dx) > 5) { moved = true; scroller.classList.add("is-dragging"); }
+    if (moved) scroller.scrollLeft = startLeft - dx;
+  });
+  addEventListener("pointerup", () => {
+    if (!down) return;
+    down = false;
+    if (!moved) return;
+    // re-enable snapping, then settle on the nearest card
+    const left = scroller.scrollLeft;
+    scroller.classList.remove("is-dragging");
+    scroller.scrollLeft = left;
+    const card = scroller.firstElementChild;
+    const w = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(scroller).columnGap || 0) : 1;
+    scroller.scrollTo({ left: Math.round(left / w) * w });
+  });
+  scroller.addEventListener("click", (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+  scroller.addEventListener("dragstart", (e) => e.preventDefault());
+}
+
 // ── Tracking hook (Meta / TikTok pixel later) ────────────────
 export function track(event, data = {}) {
   try {
