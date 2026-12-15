@@ -1,0 +1,26 @@
+// ─────────────────────────────────────────────────────────────
+//  SILYA — réglages de la boutique
+//  Modifiez seulement les valeurs entre guillemets.
+// ─────────────────────────────────────────────────────────────
+
+export const CONFIG = {
+  brand: "Silya",
+
+  // URL de l'application web Google Apps Script (Déployer → Application web).
+  // Tant qu'elle est vide, les commandes ne sont PAS enregistrées (mode démo).
+  sheetUrl: "",
+
+  // Contact (liens provisoires, à remplacer)
+  phone: "+212 600 000 000",
+  whatsapp: "212600000000", // numéro au format international, sans + ni espaces
+  instagram: "https://instagram.com/wearsilya",
+  email: "contact@wearsilya.com",
+
+  // Livraison
+  deliveryText: "Livraison gratuite partout au Maroc",
+  deliveryTime: "24h à 48h",
+  currency: "DH",
+};
+
+export const whatsappLink = (message = "") =>
+  `https://wa.me/${CONFIG.whatsapp}${message ? `?text=${encodeURIComponent(message)}` : ""}`;

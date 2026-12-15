@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Collection | Silya</title>
+  <meta name="description" content="Tous les essentiels Silya. Livraison gratuite partout au Maroc, paiement à la livraison.">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Marcellus&display=swap">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <script type="module" src="/assets/js/pages/collection.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <header class="site-header" id="site-header"></header>
+
+  <main id="main">
+    <div class="page-title container">
+      <h1 id="col-title">Tous les produits</h1>
+      <p class="lead" id="col-intro"></p>
+      <nav aria-label="Fil d'Ariane"><ol class="crumbs"><li><a href="/">Accueil</a></li><li aria-current="page" id="col-crumb">Tous les produits</li></ol></nav>
+    </div>
+
+    <section class="container" style="padding-bottom: var(--s8)" aria-label="Produits">
+      <nav class="tabs" aria-label="Catégories" id="col-tabs"></nav>
+      <div class="toolbar">
+        <div class="select">
+          <label class="sr-only" for="sort">Trier par</label>
+          <select id="sort">
+            <option value="featured">En vedette</option>
+            <option value="new">Nouveautés</option>
+            <option value="price-asc">Prix croissant</option>
+            <option value="price-desc">Prix décroissant</option>
+          </select>
+          <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </div>
+        <p class="toolbar__count" id="count" aria-live="polite"></p>
+        <div class="cols" role="group" aria-label="Nombre de colonnes" id="cols"></div>
+      </div>
+      <div class="grid grid--4" id="grid"></div>
+    </section>
+
+    <section class="section section--white" aria-labelledby="also-title">
+      <div class="container">
+        <div class="section-head"><h2 class="h2" id="also-title">Fréquemment achetés</h2></div>
+        <div class="scroller" id="also"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="site-footer"></footer>
+</body>
+</html>

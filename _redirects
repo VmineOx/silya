@@ -1,0 +1,8 @@
+# Netlify routing — clean URLs
+/collections/*     /collection.html       200
+/produits/*        /produit.html          200
+/merci             /merci.html            200
+/livraison         /livraison.html        200
+/retours           /retours.html          200
+/confidentialite   /confidentialite.html  200
+/conditions        /conditions.html       200
