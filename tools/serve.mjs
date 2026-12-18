@@ -13,11 +13,13 @@ const rules = (await readFile(join(ROOT, "_redirects"), "utf8"))
   .split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"))
   .map((l) => l.split(/\s+/)).map(([from, to]) => ({ from, to }));
 
+// Mimics Cloudflare Pages: _redirects rules, then "/page" → "page.html"
 function rewrite(path) {
   for (const { from, to } of rules) {
-    if (from.endsWith("/*") ? path.startsWith(from.slice(0, -1)) : path === from || path === from + "/") return to;
+    if (from.endsWith("/*") ? path.startsWith(from.slice(0, -1)) : path === from || path === from + "/") { path = to; break; }
   }
-  return path === "/" ? "/index.html" : path;
+  if (path === "/") return "/index.html";
+  return extname(path) ? path : path.replace(/\/$/, "") + ".html";
 }
 
 createServer(async (req, res) => {
