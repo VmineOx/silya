@@ -12,6 +12,7 @@ document.title = `${title} | Silya`;
 $("#col-title").textContent = title;
 $("#col-crumb").textContent = title;
 $("#col-intro").textContent = cat ? cat.intro : "Toutes nos pièces, livrées gratuitement partout au Maroc.";
+$(".page-title").classList.remove("is-pending");
 
 const tabList = [{ slug: "tout", name: "Tout" }, ...CATEGORIES];
 $("#col-tabs").innerHTML = tabList.map((c) =>

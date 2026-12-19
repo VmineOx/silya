@@ -283,6 +283,7 @@ dialog::backdrop { background: rgba(42, 34, 38, .45); }
 .page-title { text-align: center; padding-block: var(--s7) var(--s6); }
 .page-title h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(1.875rem, 1.4rem + 2vw, 2.75rem); }
 .page-title .lead { max-width: 52ch; margin-inline: auto; }
+.page-title.is-pending { visibility: hidden; } /* filled by JS; avoids a flash of the wrong title */
 .crumbs { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; font-size: .875rem; color: var(--muted); margin-top: var(--s3); }
 .crumbs a:hover { color: var(--ink); text-decoration: underline; }
 .crumbs li + li::before { content: "›"; margin-right: 8px; }
