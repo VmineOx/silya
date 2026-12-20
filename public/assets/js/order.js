@@ -8,7 +8,7 @@ import { openDialog } from "./layout.js";
 
 const CITIES = ["Casablanca", "Rabat", "Salé", "Témara", "Kénitra", "Mohammédia", "Marrakech", "Fès", "Meknès", "Tanger", "Tétouan", "Agadir", "Inezgane", "Aït Melloul", "Oujda", "Nador", "Béni Mellal", "Khouribga", "El Jadida", "Safi", "Essaouira", "Settat", "Berrechid", "Khémisset", "Larache", "Ksar El Kébir", "Al Hoceïma", "Taza", "Errachidia", "Ouarzazate", "Guelmim", "Laâyoune", "Dakhla", "Tiznit", "Taroudant", "Berkane", "Taourirt", "Sidi Kacem", "Sidi Slimane", "Khénifra", "Azrou", "Ifrane", "Fquih Ben Salah", "Youssoufia", "Benslimane", "Bouskoura", "Skhirat", "Chefchaouen", "Fnideq", "M'diq", "Martil", "Ouezzane", "Sefrou", "Midelt", "Zagora", "Tan-Tan", "Smara", "Bouznika", "Had Soualem", "Dar Bouazza"];
 
-let dialog, items = [];
+let dialog, items = [], opts = {};
 
 function build() {
   dialog = document.createElement("dialog");
@@ -90,10 +90,17 @@ function validateField(n) {
 }
 
 // ── Render ───────────────────────────────────────────────────
-const total = () => items.reduce((s, it) => s + it.qty * it.unitPrice, 0);
+const total = () => opts.total ?? items.reduce((s, it) => s + it.qty * it.unitPrice, 0);
 
 function renderItems() {
-  $("#order-items", dialog).innerHTML = items.map((it) => `
+  $("#order-items", dialog).innerHTML = opts.offer ? `
+    <div class="order__item order__item--pack">
+      <img src="${opts.image || items[0].image}" alt="" width="64" height="64">
+      <div><strong>${esc(items[0].name)}</strong><p>${esc(opts.offer)}</p>
+        <ul class="order__pieces">${items.map((it) => `<li>${esc(it.color)} · ${esc(it.size)}${it.qty > 1 ? ` <b>× ${it.qty}</b>` : ""}</li>`).join("")}</ul>
+      </div>
+      <span class="price">${price(total())}${opts.oldTotal ? `<s class="price-old"><span class="sr-only">au lieu de </span>${price(opts.oldTotal)}</s>` : ""}</span>
+    </div>` : items.map((it) => `
     <div class="order__item">
       <img src="${it.image}" alt="" width="64" height="85">
       <div><strong>${esc(it.name)}</strong><p>${esc(it.size)} / ${esc(it.color)} · Qté ${it.qty}</p></div>
@@ -142,6 +149,7 @@ async function submit(e) {
     },
     items: items.map(({ image, ...rest }) => ({ ...rest, lineTotal: rest.qty * rest.unitPrice })),
     total: total(),
+    ...(opts.offer ? { offer: opts.offer } : {}),
     page: location.href,
   };
 
@@ -160,9 +168,11 @@ async function submit(e) {
   }
 }
 
-export function openOrder(list) {
+// options (optional): { offer: "Pack 3 pièces", total: 150, oldTotal: 200, image }
+export function openOrder(list, options = {}) {
   if (!dialog) build();
   items = list;
+  opts = options;
   renderItems();
   openDialog(dialog);
   track("InitiateCheckout", { value: total(), currency: "MAD" });

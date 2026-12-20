@@ -8,19 +8,29 @@ const path = location.pathname.replace(/\/+$/, "") || "/";
 
 const logo = (cls = "") => `<a class="logo ${cls}" href="/" aria-label="Silya, accueil"><span>SILYA</span></a>`;
 
+// Single-product mode: menu links point to sections of the home page.
+const SINGLE_LINKS = [["/#commander", "Commander"], ["/#couleurs", "Les couleurs"], ["/#questions", "Questions fréquentes"]];
+
 function header() {
-  const nav = CATEGORIES.map((c) => {
-    const href = categoryUrl(c.slug);
-    return `<li><a href="${href}" ${path === href ? 'aria-current="page"' : ""}>${esc(c.name)}</a></li>`;
-  }).join("");
+  const single = CONFIG.singleProduct;
+  const nav = single
+    ? SINGLE_LINKS.map(([href, name]) => `<li><a href="${href}">${esc(name)}</a></li>`).join("")
+    : CATEGORIES.map((c) => {
+      const href = categoryUrl(c.slug);
+      return `<li><a href="${href}" ${path === href ? 'aria-current="page"' : ""}>${esc(c.name)}</a></li>`;
+    }).join("");
+  const drawerNav = single
+    ? [...SINGLE_LINKS, ["/livraison", "Livraison"], ["/retours", "Retours et échanges"]].map(([href, name]) => `<li><a href="${href}">${esc(name)}</a></li>`).join("")
+    : `<li><a href="/collections/tout">Tous les produits</a></li>
+      ${CATEGORIES.map((c) => `<li><a href="${categoryUrl(c.slug)}">${esc(c.name)}</a></li>`).join("")}`;
   return `
   <div class="topbar"><p>${icon("truck", 15)} ${esc(CONFIG.deliveryText)}<span class="topbar__more"> · Paiement à la livraison</span></p></div>
   <div class="header__inner container">
     <button class="icon-btn header__burger" type="button" aria-label="Ouvrir le menu" aria-controls="drawer" aria-expanded="false">${icon("menu", 22)}</button>
     ${logo("header__logo")}
-    <nav class="header__nav" aria-label="Catégories"><ul>${nav}</ul></nav>
+    <nav class="header__nav" aria-label="${single ? "Menu" : "Catégories"}"><ul>${nav}</ul></nav>
     <div class="header__actions">
-      <button class="icon-btn" type="button" data-open-search aria-label="Rechercher un produit">${icon("search", 21)}</button>
+      ${single ? "" : `<button class="icon-btn" type="button" data-open-search aria-label="Rechercher un produit">${icon("search", 21)}</button>`}
       <a class="icon-btn header__wa" href="${whatsappLink("Bonjour Silya, j'ai une question.")}" target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp">${icon("chat", 21)}</a>
     </div>
   </div>
@@ -31,9 +41,8 @@ function header() {
       ${logo()}
       <span class="icon-btn" aria-hidden="true"></span>
     </div>
-    <nav aria-label="Catégories"><ul class="drawer__nav">
-      <li><a href="/collections/tout">Tous les produits</a></li>
-      ${CATEGORIES.map((c) => `<li><a href="${categoryUrl(c.slug)}">${esc(c.name)}</a></li>`).join("")}
+    <nav aria-label="Menu"><ul class="drawer__nav">
+      ${drawerNav}
     </ul></nav>
     <div class="drawer__foot">
       <p class="drawer__label">Besoin d'aide ?</p>
@@ -41,7 +50,7 @@ function header() {
       <a class="btn btn--line btn--block" href="tel:${CONFIG.phone.replace(/\s/g, "")}">${icon("phone", 18)} ${esc(CONFIG.phone)}</a>
     </div>
   </dialog>
-
+  ${single ? "" : `
   <dialog class="search" id="search" aria-label="Recherche">
     <div class="search__box container">
       <label class="sr-only" for="search-input">Rechercher un produit</label>
@@ -50,7 +59,7 @@ function header() {
       <button class="icon-btn" type="button" data-close aria-label="Fermer la recherche">${icon("x", 22)}</button>
     </div>
     <div class="container"><ul class="search__results" id="search-results" aria-live="polite"></ul></div>
-  </dialog>`;
+  </dialog>`}`;
 }
 
 function footer() {
@@ -59,7 +68,7 @@ function footer() {
     <section class="footer__about">
       <h2 class="footer__h">À propos de Silya</h2>
       <p><strong>Silya crée les essentiels féminins du quotidien.</strong></p>
-      <p>Des pièces douces et faciles à assortir, pour la maison, le travail et les sorties. Livrées partout au Maroc, payées à la réception.</p>
+      <p>${CONFIG.singleProduct ? "Notre crop top manches longues, en six couleurs, se porte avec tout." : "Des pièces douces et faciles à assortir, pour la maison, le travail et les sorties."} Livré partout au Maroc, payé à la réception.</p>
       <p class="footer__contact">
         <a href="tel:${CONFIG.phone.replace(/\s/g, "")}">${icon("phone", 16)} ${esc(CONFIG.phone)}</a>
         <a href="${CONFIG.instagram}" target="_blank" rel="noopener">${icon("instagram", 16)} Instagram</a>
@@ -115,7 +124,11 @@ function wireDialogs() {
   const burger = $(".header__burger");
   burger.addEventListener("click", () => openDialog($("#drawer"), burger));
 
+  // Close the drawer when a link to a section of the same page is tapped
+  $$("#drawer a[href^='/#']").forEach((a) => a.addEventListener("click", () => $("#drawer").close()));
+
   const search = $("#search"), input = $("#search-input"), results = $("#search-results");
+  if (!search) return;
   $$("[data-open-search]").forEach((b) => b.addEventListener("click", () => { openDialog(search, b); input.focus(); render(""); }));
   const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   function render(q) {

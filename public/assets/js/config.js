@@ -6,6 +6,10 @@
 export const CONFIG = {
   brand: "Silya",
 
+  // true = boutique à un seul produit (le crop top) : menu, catégories et
+  // recherche sont masqués. false = boutique complète (catégories, produits).
+  singleProduct: true,
+
   // URL de l'application web Google Apps Script (Déployer → Application web).
   // Tant qu'elle est vide, les commandes ne sont PAS enregistrées (mode démo).
   sheetUrl: "",

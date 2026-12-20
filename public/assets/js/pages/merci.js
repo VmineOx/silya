@@ -20,7 +20,7 @@ $("#thanks").innerHTML = `
     ${order ? `<p class="thanks__ref">Commande ${esc(order.orderId)}</p>` : ""}
 
     ${order ? `<ul class="thanks__summary">
-      ${order.items.map((it) => `<li><p>${esc(it.name)}<span>${esc(it.size)} / ${esc(it.color)} · Qté ${it.qty}</span></p><strong class="price">${price(it.lineTotal)}</strong></li>`).join("")}
+      ${order.offer ? `<li><p>${esc(order.items[0].name)} · ${esc(order.offer)}<span>${order.items.map((it) => `${esc(it.color)} / ${esc(it.size)}${it.qty > 1 ? ` × ${it.qty}` : ""}`).join(" · ")}</span></p><strong class="price">${price(order.total)}</strong></li>` : order.items.map((it) => `<li><p>${esc(it.name)}<span>${esc(it.size)} / ${esc(it.color)} · Qté ${it.qty}</span></p><strong class="price">${price(it.lineTotal)}</strong></li>`).join("")}
       <li><p>Livraison à ${esc(order.customer.city)}</p><strong style="color:var(--ok)">Gratuite</strong></li>
       <li><p><strong>Total à payer à la livraison</strong></p><strong class="price">${price(order.total)}</strong></li>
     </ul>` : ""}
@@ -33,6 +33,6 @@ $("#thanks").innerHTML = `
 
     <div class="thanks__ctas">
       <a class="btn btn--dark" href="${whatsappLink(order ? `Bonjour Silya, je viens de passer la commande ${order.orderId}.` : "Bonjour Silya, je viens de passer une commande.")}" target="_blank" rel="noopener">${icon("chat", 18)} Nous écrire sur WhatsApp</a>
-      <a class="btn btn--line" href="/collections/tout">Continuer mes achats</a>
+      <a class="btn btn--line" href="/">Retour à l'accueil</a>
     </div>
   </div>`;

@@ -11,12 +11,14 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
 
 const rules = (await readFile(join(ROOT, "_redirects"), "utf8"))
   .split("\n").map((l) => l.trim()).filter((l) => l && !l.startsWith("#"))
-  .map((l) => l.split(/\s+/)).map(([from, to]) => ({ from, to }));
+  .map((l) => l.split(/\s+/)).map(([from, to, status]) => ({ from, to, status: Number(status) || 200 }));
 
-// Mimics Cloudflare Pages: _redirects rules, then "/page" → "page.html"
+const matches = (from, path) => (from.endsWith("/*") ? path.startsWith(from.slice(0, -1)) : path === from || path === from + "/");
+
+// Mimics Cloudflare: _redirects rules, then "/page" → "page.html"
 function rewrite(path) {
-  for (const { from, to } of rules) {
-    if (from.endsWith("/*") ? path.startsWith(from.slice(0, -1)) : path === from || path === from + "/") { path = to; break; }
+  for (const { from, to, status } of rules) {
+    if (status === 200 && matches(from, path)) { path = to; break; }
   }
   if (path === "/") return "/index.html";
   return extname(path) ? path : path.replace(/\/$/, "") + ".html";
@@ -24,6 +26,8 @@ function rewrite(path) {
 
 createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
+  const redirect = rules.find((r) => (r.status === 301 || r.status === 302) && matches(r.from, url.pathname));
+  if (redirect) { res.writeHead(redirect.status, { Location: redirect.to }); return res.end(); }
   const target = normalize(join(ROOT, decodeURIComponent(rewrite(url.pathname)))).replace(/[\\/]+$/, "");
   try {
     if (!target.startsWith(ROOT)) throw new Error("outside");

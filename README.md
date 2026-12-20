@@ -41,3 +41,11 @@ Ouvrez ensuite http://localhost:4321.
 ## Panier (prévu)
 
 `openOrder(items)` (`public/assets/js/order.js`) accepte déjà une liste d'articles, et le script Google Sheet enregistre déjà plusieurs articles par commande. Pour ajouter un panier, il suffira de stocker les articles puis d'appeler `openOrder(panier)`.
+
+## Boutique à un seul produit (crop top)
+
+Le site présente actuellement un seul produit : le crop top manches longues.
+
+- **Prix, offres, couleurs, tailles, textes** : `public/assets/js/crop-top.js`
+- **Photos** : `public/images/crop-top/` (originaux dans `source-images/`, non publiés)
+- **Revenir à la boutique complète** : mettre `singleProduct: false` dans `public/assets/js/config.js`, supprimer les 4 lignes « 302 » de `public/_redirects`, et remettre l'ancienne page d'accueil (`archive/boutique-complete/index.html`) à la place de `public/index.html`.

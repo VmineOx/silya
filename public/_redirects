@@ -1,4 +1,12 @@
 # Cloudflare Pages routing — clean URLs
 # (/livraison, /merci… are served from livraison.html, merci.html… automatically)
+# Boutique à un seul produit : les anciennes pages renvoient vers l'accueil.
+# Pour revenir à la boutique complète, supprimez les 4 lignes « 302 »
+# et mettez singleProduct: false dans assets/js/config.js.
+/collections/*  /  302
+/produits/*     /  302
+/collection     /  302
+/produit        /  302
+
 /collections/*  /collection  200
 /produits/*     /produit     200

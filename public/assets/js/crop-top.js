@@ -1,0 +1,48 @@
+// ─────────────────────────────────────────────────────────────
+//  SILYA — le crop top (boutique à un seul produit)
+//  Modifiez seulement les valeurs entre guillemets et les prix.
+//  Photos : public/images/crop-top/
+// ─────────────────────────────────────────────────────────────
+
+const IMG = "/images/crop-top/";
+
+export const CROP_TOP = {
+  slug: "crop-top-manches-longues",
+  name: "Crop Top Manches Longues Silya",
+  sizes: ["XS", "S", "M", "L"],
+
+  // Couleurs : nom affiché, pastille, photo portée
+  colors: [
+    { name: "Noir", hex: "#1d1b1c", image: IMG + "noir.webp" },
+    { name: "Blanc", hex: "#ffffff", image: IMG + "blanc.webp" },
+    { name: "Rouge", hex: "#c81d2a", image: IMG + "rouge.webp" },
+    { name: "Bleu marine", hex: "#1f2b4f", image: IMG + "bleu-marine.webp" },
+    { name: "Rose", hex: "#cf3f86", image: IMG + "rose.webp" },
+    { name: "Marron", hex: "#4b2e24", image: IMG + "marron.webp" },
+  ],
+
+  // Offres : nombre de pièces, prix, ancien prix (barré), étiquette (ou null)
+  offers: [
+    { pieces: 3, price: 150, oldPrice: 200, tag: null, image: IMG + "pack-3.webp" },
+    { pieces: 5, price: 200, oldPrice: 250, tag: "Recommandé", image: IMG + "pack-5.webp" },
+    { pieces: 8, price: 320, oldPrice: 400, tag: null, image: IMG + "pack-8.webp" },
+  ],
+
+  // Photos supplémentaires de la galerie (après les 6 couleurs)
+  extraImages: [
+    { src: IMG + "dos-rose.webp", alt: "Crop top rose vu de dos" },
+    { src: IMG + "silhouette-blanc.webp", alt: "Crop top blanc porté avec un jean taille haute" },
+    { src: IMG + "detail-col.webp", alt: "Détail du col rond et du tissu, bleu marine" },
+    { src: IMG + "detail-elastique.webp", alt: "Le tissu élastique de la manche, rouge" },
+  ],
+
+  intro: "Un basique près du corps qu'on porte avec tout : jean, jupe ou pantalon large. Le tissu en polyamide élastique est souple, agréable sur la peau et suit vos mouvements toute la journée.",
+
+  highlights: [
+    ["Tissu", "Polyamide élastique"],
+    ["Tailles", "XS, S, M, L"],
+    ["Coupe", "Courte, près du corps"],
+    ["Manches", "Longues"],
+    ["Couleurs", "Noir, blanc, rouge, bleu marine, rose, marron"],
+  ],
+};
