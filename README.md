@@ -48,4 +48,4 @@ Le site présente actuellement un seul produit : le crop top manches longues.
 
 - **Prix, offres, couleurs, tailles, textes** : `public/assets/js/crop-top.js`
 - **Photos** : `public/images/crop-top/` (originaux dans `source-images/`, non publiés)
-- **Revenir à la boutique complète** : mettre `singleProduct: false` dans `public/assets/js/config.js`, supprimer les 4 lignes « 302 » de `public/_redirects`, et remettre l'ancienne page d'accueil (`archive/boutique-complete/index.html`) à la place de `public/index.html`.
+- **Revenir à la boutique complète** : mettre `singleProduct: false` dans `public/assets/js/config.js`, dans `public/_redirects` supprimer les 4 lignes « 302 » et réactiver les 2 lignes en commentaire, et remettre l'ancienne page d'accueil (`archive/boutique-complete/index.html`) à la place de `public/index.html`.
