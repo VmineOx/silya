@@ -709,3 +709,11 @@ body:has(.buy--form) .to-top { display: none; }
 .about-store { max-width: 720px; text-align: center; }
 .about-store .lead { margin-inline: auto; font-size: 1.0625rem; }
 .spot__price { flex-wrap: wrap; row-gap: 2px; } .spot__price .price, .spot__price s { white-space: nowrap; }
+
+/* While a page's script is still drawing its main block, hold its space so
+   the sections below don't flash at the top of the screen. */
+#pdp:empty { min-height: calc(100vh - 98px); min-height: calc(100svh - 98px); }
+#spot:empty { min-height: 100vh; min-height: 100svh; }
+#thanks:empty { min-height: 80vh; }
+#perks:empty { min-height: 140px; }
+@media (min-width: 900px) { #perks:empty { min-height: 74px; } }
