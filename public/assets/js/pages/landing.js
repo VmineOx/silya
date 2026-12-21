@@ -31,4 +31,37 @@ $("#spot").innerHTML = `
     <a class="btn btn--dark btn--lg" href="${P.url}">${icon("bag", 19)} Commander le crop top</a>
   </div>`;
 
+// ── Phone hero: "glisse pour voir" bar ───────────────────────
+// Drag the knob to the end to open the product page. A plain tap on the
+// bar also opens it (it is a normal link, so keyboards work too).
+const slide = $("#hero-slide");
+if (slide) {
+  const knob = $(".lhero__knob", slide);
+  let startX = 0, x = 0, max = 0, dragging = false, moved = false;
+  const set = (v) => { slide.style.setProperty("--x", `${v}px`); slide.style.setProperty("--fill", `${v + 56}px`); };
+  knob.addEventListener("pointerdown", (e) => {
+    dragging = true; moved = false; startX = e.clientX; x = 0;
+    max = slide.clientWidth - knob.offsetWidth - 12;
+    slide.classList.remove("is-back");
+    knob.setPointerCapture(e.pointerId);
+  });
+  knob.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    x = Math.max(0, Math.min(max, e.clientX - startX));
+    if (x > 4) moved = true;
+    set(x);
+  });
+  const end = () => {
+    if (!dragging) return;
+    dragging = false;
+    if (x >= max * 0.7) { set(max); location.href = slide.href; return; }
+    slide.classList.add("is-back"); set(0);
+  };
+  knob.addEventListener("pointerup", end);
+  knob.addEventListener("pointercancel", end);
+  // A drag that didn't reach the end must not count as a tap
+  slide.addEventListener("click", (e) => { if (moved) { e.preventDefault(); moved = false; } });
+  slide.addEventListener("dragstart", (e) => e.preventDefault());
+}
+
 track("ViewContent", { content_name: "Accueil" });
