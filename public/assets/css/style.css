@@ -757,3 +757,19 @@ body:has(.buy--form) .to-top { display: none; }
   .lhero .lhero__big { font-size: 2.5rem; }
   .lhero__card { padding: 14px 16px; }
 }
+
+/* Buy buttons: a short up-and-down shake every 3 seconds to draw the eye.
+   Stops while hovered/focused, while sending, and for visitors who turn
+   off animations in their phone settings. */
+@media (prefers-reduced-motion: no-preference) {
+  .btn--buy { animation: buyShake 3s ease-in-out infinite; animation-delay: 1.2s; }
+  .btn--buy:hover, .btn--buy:focus-visible, .btn--buy:disabled { animation: none; }
+}
+@keyframes buyShake {
+  0%, 70%, 100% { transform: translateY(0); }
+  74% { transform: translateY(-6px); }
+  78% { transform: translateY(4px); }
+  82% { transform: translateY(-4px); }
+  86% { transform: translateY(2px); }
+  90% { transform: translateY(-1px); }
+}
