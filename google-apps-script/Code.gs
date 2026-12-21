@@ -57,7 +57,7 @@ const ORDER_HEADERS = [
 const STATUS_COL = ORDER_HEADERS.indexOf("Statut") + 1;
 const PHONE_COL = ORDER_HEADERS.indexOf("Téléphone") + 1;
 const NEWSLETTER_HEADERS = ["Date", "E-mail", "Page"];
-const MESSAGE_HEADERS = ["Date", "Nom", "Téléphone", "E-mail", "Sujet", "Message", "Traité ?"];
+const MESSAGE_HEADERS = ["Date", "Nom", "E-mail", "Téléphone", "Message", "Traité ?"];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -81,11 +81,10 @@ function doPost(e) {
         name: clean_(data.name),
         phone: String(data.phone || "").replace(/[^\d+]/g, ""),
         email: clean_(data.email),
-        subject: clean_(data.subject),
         message: clean_(String(data.message || "").slice(0, 1500)),
       };
-      if (!m.name || !m.message) return json_({ ok: false, error: "missing" });
-      sheet.appendRow([new Date(), m.name, "'" + m.phone, m.email, m.subject, m.message, false]);
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.email) || !m.message) return json_({ ok: false, error: "missing" });
+      sheet.appendRow([new Date(), m.name, m.email, m.phone ? "'" + m.phone : "", m.message, false]);
       sheet.getRange(sheet.getLastRow(), MESSAGE_HEADERS.length).insertCheckboxes();
       notifyMessage_(ss, m);
       return json_({ ok: true });
@@ -163,13 +162,12 @@ function notifyMessage_(ss, m) {
     MailApp.sendEmail({
       to,
       replyTo: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.email) ? m.email : undefined,
-      subject: "Nouveau message Silya · " + m.subject + " · " + m.name,
+      subject: "Nouveau message Silya · " + (m.name || m.email),
       body: [
         "Nouveau message depuis la page Contact", "",
-        "Nom : " + m.name,
-        "Téléphone : " + m.phone,
-        "E-mail : " + (m.email || "non indiqué"),
-        "Sujet : " + m.subject, "",
+        "Nom : " + (m.name || "non indiqué"),
+        "E-mail : " + m.email,
+        "Téléphone : " + (m.phone || "non indiqué"), "",
         m.message, "",
         "Google Sheet : " + ss.getUrl(),
       ].join("\n"),

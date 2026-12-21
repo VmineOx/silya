@@ -67,9 +67,6 @@ function footer() {
       <h2 class="footer__h">À propos de Silya</h2>
       <p><strong>Silya crée les essentiels féminins du quotidien.</strong></p>
       <p>${CONFIG.singleProduct ? "Notre crop top manches longues, en six couleurs, se porte avec tout." : "Des pièces douces et faciles à assortir, pour la maison, le travail et les sorties."} Livré partout au Maroc, payé à la réception.</p>
-      <p class="footer__contact">
-        <a href="tel:${CONFIG.phone.replace(/\s/g, "")}">${icon("phone", 16)} ${esc(CONFIG.phone)}</a>
-      </p>
       ${socials("socials--footer")}
     </section>
     <nav class="footer__links" aria-label="Informations">
