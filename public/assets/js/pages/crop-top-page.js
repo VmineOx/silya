@@ -19,6 +19,9 @@ const minOffer = P.offers.reduce((a, o) => (o.price < a.price ? o : a), P.offers
 // Pieces keep their choices when the customer switches offer.
 const state = { offer: 1 < P.offers.length ? 1 : 0, pieces: [] };
 const offer = () => P.offers[state.offer];
+// Every new piece starts on these (set in crop-top.js)
+const DEFAULT_COLOR = Math.max(0, P.colors.findIndex((c) => c.name === P.defaultColor));
+const DEFAULT_SIZE = P.sizes.includes(P.defaultSize) ? P.defaultSize : "";
 
 $("#desc-intro").textContent = P.intro;
 $("#specs").innerHTML = P.highlights.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
@@ -139,7 +142,7 @@ const form = $("#cod"), errPieces = $("#e-pieces");
 
 function renderOffer() {
   const o = offer();
-  while (state.pieces.length < o.pieces) state.pieces.push({ color: state.pieces.length % P.colors.length, size: "" });
+  while (state.pieces.length < o.pieces) state.pieces.push({ color: DEFAULT_COLOR, size: DEFAULT_SIZE });
   $$(".ofr").forEach((el) => {
     const i = +el.dataset.i, on = i === state.offer, body = $(".ofr__body", el);
     el.classList.toggle("is-on", on);

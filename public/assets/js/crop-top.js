@@ -11,6 +11,10 @@ export const CROP_TOP = {
   name: "Crop Top Manches Longues Silya",
   sizes: ["XS", "S", "M", "L"],
 
+  // Choix déjà sélectionnés pour chaque pièce du formulaire de commande
+  defaultColor: "Rose",
+  defaultSize: "XS",
+
   // Couleurs : nom affiché, pastille, photo portée
   colors: [
     { name: "Noir", hex: "#1d1b1c", image: IMG + "noir.webp" },
