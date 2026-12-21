@@ -14,6 +14,10 @@
  * modifier (crayon) → Version : Nouvelle version → Déployer (l'URL reste la même).
  */
 
+// Optionnel : l'identifiant du Google Sheet où écrire (la partie entre /d/ et /edit
+// dans son lien). Vide = le Google Sheet depuis lequel ce script a été ouvert.
+const SHEET_ID = "";
+
 const ORDERS_SHEET = "Commandes";
 const NEWSLETTER_SHEET = "Newsletter";
 
@@ -28,7 +32,7 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const data = JSON.parse(e.postData.contents);
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const ss = spreadsheet_();
 
     if (data.type === "newsletter") {
       const sheet = getSheet_(ss, NEWSLETTER_SHEET, NEWSLETTER_HEADERS);
@@ -72,8 +76,19 @@ function doPost(e) {
 }
 
 // Ouvrir l'URL dans un navigateur affiche ce message : utile pour vérifier le déploiement.
+// Indique aussi dans quel Google Sheet les commandes arrivent, et ses onglets.
 function doGet() {
-  return json_({ ok: true, message: "Silya : le script fonctionne." });
+  const ss = spreadsheet_();
+  return json_({
+    ok: true,
+    message: "Silya : le script fonctionne.",
+    googleSheet: ss ? ss.getName() : "AUCUN : ouvrez ce script depuis votre Google Sheet (Extensions, Apps Script) ou remplissez SHEET_ID",
+    onglets: ss ? ss.getSheets().map((sh) => sh.getName() + " (" + Math.max(sh.getLastRow() - 1, 0) + " lignes)") : [],
+  });
+}
+
+function spreadsheet_() {
+  return SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
 }
 
 function getSheet_(ss, name, headers) {
