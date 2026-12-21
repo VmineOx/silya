@@ -1,6 +1,6 @@
 // Crop-top product page: gallery + order form on the page (offers, a color
 // and size per piece, customer details, summary, delivery mode).
-import { CONFIG, whatsappLink } from "../config.js";
+import { CONFIG } from "../config.js";
 import { CROP_TOP as P } from "../crop-top.js";
 import { $, $$, esc, icon, price, track } from "../ui.js";
 import { initLayout } from "../layout.js";
@@ -107,7 +107,7 @@ $("#pdp").innerHTML = `
           </fieldset>
 
           <button class="btn btn--buy btn--lg btn--block" type="submit" id="cod-submit"></button>
-          <p class="cod__cash">${icon("cash", 18)} Paiement à la réception · <a href="${whatsappLink(`Bonjour Silya, j'ai une question sur le ${P.name}.`)}" target="_blank" rel="noopener">Une question ? WhatsApp</a></p>
+          <p class="cod__cash">${icon("cash", 18)} Vous payez en espèces à la réception. Rien à payer maintenant.</p>
           <p class="order__legal">En commandant, vous acceptez nos <a href="/conditions" target="_blank">conditions générales de vente</a>.</p>
         </form>
       </div>

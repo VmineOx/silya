@@ -20,15 +20,18 @@ export const CONFIG = {
   // Contact (liens provisoires, à remplacer)
   phone: "+212 600 000 000",
   whatsapp: "212600000000", // numéro au format international, sans + ni espaces
+  // Réseaux sociaux (liens provisoires, à remplacer)
+  facebook: "https://facebook.com/wearsilya",
   instagram: "https://instagram.com/wearsilya",
+  tiktok: "https://www.tiktok.com/@wearsilya",
   email: "contact@wearsilya.com",
 
   // Livraison
   deliveryText: "Livraison gratuite partout au Maroc",
   deliveryTime: "24h à 48h",
 
-  // Horaires affichés sur la page Contact (à adapter)
-  hours: "Tous les jours, de 9h à 21h",
+  // Disponibilité affichée sur la page Contact
+  hours: "24h/24, 7j/7",
   currency: "DH",
 };
 

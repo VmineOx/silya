@@ -151,7 +151,7 @@ async function submit(e) {
   }
 }
 
-export const SEND_ERROR = `La commande n'a pas pu être envoyée. Vérifiez votre connexion internet puis réessayez, ou commandez sur <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener" style="text-decoration:underline">WhatsApp</a>.`;
+export const SEND_ERROR = `La commande n'a pas pu être envoyée. Vérifiez votre connexion internet puis réessayez. Si le problème continue, <a href="/contact" style="text-decoration:underline">contactez-nous</a>.`;
 
 // Sends an order to the Google Sheet, then opens the thank-you page.
 // Used by the order dialog and by the order form on the product page.

@@ -15,6 +15,8 @@
  * Fonctionnement :
  *  - Chaque nouvelle commande arrive dans l'onglet « Commandes » (statut Nouvelle)
  *    et vous recevez UN e-mail par commande (rien pour les autres modifications).
+ *  - Les messages du formulaire de contact arrivent dans l'onglet « Messages »,
+ *    avec un e-mail pour chacun.
  *  - Toutes les commandes restent dans « Commandes ». Changez le « Statut »
  *    avec la liste : la ligne prend la couleur du statut (vert = confirmée,
  *    rouge = annulée…). Les couleurs sont dans STATUS_COLORS.
@@ -30,6 +32,7 @@ const NOTIFY_EMAIL = "";
 
 const ORDERS_SHEET = "Commandes";
 const NEWSLETTER_SHEET = "Newsletter";
+const MESSAGES_SHEET = "Messages";
 
 const STATUSES = ["Nouvelle", "Confirmée", "Pas de réponse", "Annulée", "Expédiée", "Livrée", "Retournée"];
 
@@ -54,6 +57,7 @@ const ORDER_HEADERS = [
 const STATUS_COL = ORDER_HEADERS.indexOf("Statut") + 1;
 const PHONE_COL = ORDER_HEADERS.indexOf("Téléphone") + 1;
 const NEWSLETTER_HEADERS = ["Date", "E-mail", "Page"];
+const MESSAGE_HEADERS = ["Date", "Nom", "Téléphone", "E-mail", "Sujet", "Message", "Traité ?"];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -68,6 +72,22 @@ function doPost(e) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: "email" });
       const existing = sheet.getRange(2, 2, Math.max(sheet.getLastRow() - 1, 1), 1).getValues().flat();
       if (!existing.includes(email)) sheet.appendRow([new Date(), email, clean_(data.page)]);
+      return json_({ ok: true });
+    }
+
+    if (data.type === "contact") {
+      const sheet = getSheet_(ss, MESSAGES_SHEET, MESSAGE_HEADERS);
+      const m = {
+        name: clean_(data.name),
+        phone: String(data.phone || "").replace(/[^\d+]/g, ""),
+        email: clean_(data.email),
+        subject: clean_(data.subject),
+        message: clean_(String(data.message || "").slice(0, 1500)),
+      };
+      if (!m.name || !m.message) return json_({ ok: false, error: "missing" });
+      sheet.appendRow([new Date(), m.name, "'" + m.phone, m.email, m.subject, m.message, false]);
+      sheet.getRange(sheet.getLastRow(), MESSAGE_HEADERS.length).insertCheckboxes();
+      notifyMessage_(ss, m);
       return json_({ ok: true });
     }
 
@@ -134,6 +154,31 @@ function regrouperCommandes() {
 }
 
 // Un e-mail par nouvelle commande (les autres modifications n'envoient rien).
+// Un e-mail par message du formulaire de contact.
+function notifyMessage_(ss, m) {
+  if (NOTIFY_EMAIL === "non") return;
+  try {
+    const to = NOTIFY_EMAIL || Session.getEffectiveUser().getEmail();
+    if (!to) return;
+    MailApp.sendEmail({
+      to,
+      replyTo: /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(m.email) ? m.email : undefined,
+      subject: "Nouveau message Silya · " + m.subject + " · " + m.name,
+      body: [
+        "Nouveau message depuis la page Contact", "",
+        "Nom : " + m.name,
+        "Téléphone : " + m.phone,
+        "E-mail : " + (m.email || "non indiqué"),
+        "Sujet : " + m.subject, "",
+        m.message, "",
+        "Google Sheet : " + ss.getUrl(),
+      ].join("\n"),
+    });
+  } catch (err) {
+    console.warn("E-mail non envoyé : " + err); // le message reste enregistré
+  }
+}
+
 function notify_(ss, o) {
   if (NOTIFY_EMAIL === "non") return;
   try {

@@ -15,7 +15,7 @@ const perks = [
   ["truck", "Livraison gratuite", "partout au Maroc"],
   ["cash", "Paiement à la livraison", "vous payez à la réception"],
   ["clock", `Livrée en ${CONFIG.deliveryTime}`, "après confirmation"],
-  ["chat", "Assistance WhatsApp", "une question ? écrivez-nous"],
+  ["chat", "Service client 24h/24", "une question ? écrivez-nous"],
 ];
 $("#perks").innerHTML = perks.map(([i, t, s]) => `<li>${icon(i, 26)}<p><strong>${t}</strong><span>${s}</span></p></li>`).join("");
 

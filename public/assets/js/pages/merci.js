@@ -1,4 +1,4 @@
-import { CONFIG, whatsappLink } from "../config.js";
+import { CONFIG } from "../config.js";
 import { $, esc, icon, price } from "../ui.js";
 import { initLayout } from "../layout.js";
 
@@ -32,7 +32,6 @@ $("#thanks").innerHTML = `
     </ol>
 
     <div class="thanks__ctas">
-      <a class="btn btn--dark" href="${whatsappLink(order ? `Bonjour Silya, je viens de passer la commande ${order.orderId}.` : "Bonjour Silya, je viens de passer une commande.")}" target="_blank" rel="noopener">${icon("chat", 18)} Nous écrire sur WhatsApp</a>
       <a class="btn btn--line" href="/">Retour à l'accueil</a>
     </div>
   </div>`;

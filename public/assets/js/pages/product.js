@@ -79,7 +79,6 @@ function render() {
               <span class="btn__row">${icon("bag", 19)} Commander maintenant</span>
               <span class="btn__sub">Paiement à la livraison</span>
             </button>
-            <a class="btn btn--line" href="#" id="wa-ask" target="_blank" rel="noopener">${icon("chat", 18)} Une question ? WhatsApp</a>
           </div>
 
           <ul class="buy__assure">
@@ -119,7 +118,7 @@ function render() {
   carousel($("#more"));
   $("#why").innerHTML = [
     ["cash", "Achetez sereinement", "Vous ne payez qu'à la réception de votre colis, en espèces."],
-    ["heart", "Une équipe à votre écoute", "Nous vous appelons pour confirmer et répondons sur WhatsApp."],
+    ["heart", "Une équipe à votre écoute", "Nous vous appelons pour confirmer et répondons à vos messages 24h/24."],
     ["package", "Livraison rapide et offerte", `Votre commande arrive en ${CONFIG.deliveryTime}, partout au Maroc.`],
   ].map(([i, t, s]) => `<li>${icon(i, 32)}<h3>${t}</h3><p>${s}</p></li>`).join("");
 
@@ -181,7 +180,6 @@ function wireBuy(imgs) {
   const buy = () => openOrder([item()]);
   form.addEventListener("submit", (e) => { e.preventDefault(); buy(); });
 
-  $("#wa-ask").href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(`Bonjour Silya, j'ai une question sur « ${p.name} » : ${location.href}`)}`;
   $("#share").addEventListener("click", async () => {
     const data = { title: p.name, text: `${p.name} chez Silya`, url: location.href };
     if (navigator.share) { try { await navigator.share(data); } catch { /* cancelled */ } return; }

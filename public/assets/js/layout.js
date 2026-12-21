@@ -1,8 +1,7 @@
 // Shared header, mobile menu, search and footer for every page.
-import { CONFIG, whatsappLink } from "./config.js";
+import { CONFIG } from "./config.js";
 import { CATEGORIES, PRODUCTS } from "./data.js";
-import { CROP_TOP } from "./crop-top.js";
-import { $, $$, esc, icon, price, productUrl, categoryUrl, coverImage, track } from "./ui.js";
+import { $, $$, esc, icon, price, productUrl, categoryUrl, coverImage, track, socials } from "./ui.js";
 import { sendToSheet } from "./api.js";
 
 const path = location.pathname.replace(/\/+$/, "") || "/";
@@ -10,7 +9,7 @@ const path = location.pathname.replace(/\/+$/, "") || "/";
 const logo = (cls = "") => `<a class="logo ${cls}" href="/" aria-label="Silya, accueil"><span>SILYA</span></a>`;
 
 // Single-product mode: the product page, then sections of the home page.
-const SINGLE_LINKS = [["/", "Accueil"], [CROP_TOP.url, "Le crop top"], ["/livraison", "Livraison"], ["/#questions", "Questions fréquentes"], ["/contact", "Contact"]];
+const SINGLE_LINKS = [["/", "Accueil"], ["/contact", "Contact"], ["/faq", "FAQ"]];
 
 function header() {
   const single = CONFIG.singleProduct;
@@ -21,7 +20,7 @@ function header() {
       return `<li><a href="${href}" ${path === href ? 'aria-current="page"' : ""}>${esc(c.name)}</a></li>`;
     }).join("");
   const drawerNav = single
-    ? [...SINGLE_LINKS.slice(0, 3), ["/retours", "Retours et échanges"], ...SINGLE_LINKS.slice(3)].map(([href, name]) => `<li><a href="${href}">${esc(name)}</a></li>`).join("")
+    ? SINGLE_LINKS.map(([href, name]) => `<li><a href="${href}" ${path === href ? 'aria-current="page"' : ""}>${esc(name)}</a></li>`).join("")
     : `<li><a href="/collections/tout">Tous les produits</a></li>
       ${CATEGORIES.map((c) => `<li><a href="${categoryUrl(c.slug)}">${esc(c.name)}</a></li>`).join("")}`;
   return `
@@ -32,7 +31,6 @@ function header() {
     <nav class="header__nav" aria-label="${single ? "Menu" : "Catégories"}"><ul>${nav}</ul></nav>
     <div class="header__actions">
       ${single ? "" : `<button class="icon-btn" type="button" data-open-search aria-label="Rechercher un produit">${icon("search", 21)}</button>`}
-      <a class="icon-btn header__wa" href="${whatsappLink("Bonjour Silya, j'ai une question.")}" target="_blank" rel="noopener" aria-label="Nous écrire sur WhatsApp">${icon("chat", 21)}</a>
     </div>
   </div>
 
@@ -46,9 +44,8 @@ function header() {
       ${drawerNav}
     </ul></nav>
     <div class="drawer__foot">
-      <p class="drawer__label">Besoin d'aide ?</p>
-      <a class="btn btn--dark btn--block" href="${whatsappLink("Bonjour Silya, j'ai une question.")}" target="_blank" rel="noopener">${icon("chat", 18)} Nous écrire sur WhatsApp</a>
-      <a class="btn btn--line btn--block" href="tel:${CONFIG.phone.replace(/\s/g, "")}">${icon("phone", 18)} ${esc(CONFIG.phone)}</a>
+      <p class="drawer__label">Suivez-nous</p>
+      ${socials()}
     </div>
   </dialog>
   ${single ? "" : `
@@ -72,13 +69,14 @@ function footer() {
       <p>${CONFIG.singleProduct ? "Notre crop top manches longues, en six couleurs, se porte avec tout." : "Des pièces douces et faciles à assortir, pour la maison, le travail et les sorties."} Livré partout au Maroc, payé à la réception.</p>
       <p class="footer__contact">
         <a href="tel:${CONFIG.phone.replace(/\s/g, "")}">${icon("phone", 16)} ${esc(CONFIG.phone)}</a>
-        <a href="${CONFIG.instagram}" target="_blank" rel="noopener">${icon("instagram", 16)} Instagram</a>
       </p>
+      ${socials("socials--footer")}
     </section>
     <nav class="footer__links" aria-label="Informations">
       <h2 class="footer__h">Informations</h2>
       <ul>
         <li><a href="/contact">Contact</a></li>
+        <li><a href="/faq">Questions fréquentes</a></li>
         <li><a href="/livraison">Politique de livraison</a></li>
         <li><a href="/retours">Retours et échanges</a></li>
         <li><a href="/confidentialite">Politique de confidentialité</a></li>
