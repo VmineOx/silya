@@ -10,6 +10,9 @@ export const CONFIG = {
   // recherche sont masqués. false = boutique complète (catégories, produits).
   singleProduct: true,
 
+  // Meta Pixel (Gestionnaire d'événements). Vide = pas de pixel.
+  metaPixelId: "1729010518837626",
+
   // URL de l'application web Google Apps Script (Déployer → Application web).
   // Tant qu'elle est vide, les commandes ne sont PAS enregistrées (mode démo).
   sheetUrl: "https://script.google.com/macros/s/AKfycbwWHMjmQliqiNotAeZcAkVq5l_rOfNM8O85BqLsdh_4myzbeXj-PoJiF5dq_o2ST7Lm/exec",

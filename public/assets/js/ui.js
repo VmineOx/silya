@@ -1,5 +1,18 @@
 import { CONFIG } from "./config.js";
 
+// ── Meta Pixel: loaded once on every page (this module runs before any
+//    page code calls track(), so early events are queued, not lost). ──
+if (CONFIG.metaPixelId && !window.fbq) {
+  const q = function () { q.callMethod ? q.callMethod.apply(q, arguments) : q.queue.push(arguments); };
+  window.fbq = q; if (!window._fbq) window._fbq = q;
+  q.push = q; q.loaded = true; q.version = "2.0"; q.queue = [];
+  const s = document.createElement("script");
+  s.async = true; s.src = "https://connect.facebook.net/en_US/fbevents.js";
+  document.head.appendChild(s);
+  q("init", CONFIG.metaPixelId);
+  q("track", "PageView");
+}
+
 // ── Helpers ──────────────────────────────────────────────────
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
