@@ -44,6 +44,17 @@ const STATUS_TABS = {
 };
 const STATUSES = Object.keys(STATUS_TABS);
 
+// Couleur de la ligne selon son statut (fond, texte). Modifiez les codes si besoin.
+const STATUS_COLORS = {
+  "Nouvelle": ["#fff8e1", "#5d4a00"],       // jaune clair
+  "Confirmée": ["#d9f2dc", "#1e5631"],      // vert
+  "Pas de réponse": ["#ffe3c2", "#7a3e00"], // orange
+  "Annulée": ["#f9d2d2", "#8a1c1c"],        // rouge
+  "Expédiée": ["#d6e6fb", "#1a3f73"],       // bleu
+  "Livrée": ["#b9e4bf", "#0f4020"],         // vert foncé
+  "Retournée": ["#e6d7f5", "#4b2673"],      // violet
+};
+
 const ORDER_HEADERS = [
   "Date", "N° commande", "Nom complet", "Téléphone", "Ville", "Adresse",
   "Offre", "Pièces (couleur / taille)", "Total (DH)", "Statut", "Page",
@@ -181,7 +192,32 @@ function getSheet_(ss, name, headers) {
       sheet.getRange(2, STATUS_COL, 2000, 1).setDataValidation(rule);
     }
   }
+  if (headers === ORDER_HEADERS) colorRules_(sheet);
   return sheet;
+}
+
+// Colore chaque ligne selon son « Statut » (mise en forme conditionnelle :
+// la couleur suit le statut, même modifié à la main). Ajoutée une seule fois par onglet.
+function colorRules_(sheet) {
+  const col = "$" + colLetter_(STATUS_COL) + "2";
+  const rules = sheet.getConditionalFormatRules();
+  const done = rules.some((r) => {
+    const c = r.getBooleanCondition();
+    return c && String(c.getCriteriaValues()[0]).indexOf(col + "=") !== -1;
+  });
+  if (done) return;
+  const area = sheet.getRange("A2:" + colLetter_(ORDER_HEADERS.length));
+  const added = STATUSES.map((s) => SpreadsheetApp.newConditionalFormatRule()
+    .whenFormulaSatisfied("=" + col + '="' + s + '"')
+    .setBackground(STATUS_COLORS[s][0])
+    .setFontColor(STATUS_COLORS[s][1])
+    .setRanges([area])
+    .build());
+  sheet.setConditionalFormatRules(rules.concat(added));
+}
+
+function colLetter_(n) {
+  return String.fromCharCode(64 + n); // jusqu'à 26 colonnes (Z)
 }
 
 // Empêche qu'un texte commençant par = + - @ soit lu comme une formule.
