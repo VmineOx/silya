@@ -46,7 +46,7 @@ const STATUSES = Object.keys(STATUS_TABS);
 
 const ORDER_HEADERS = [
   "Date", "N° commande", "Nom complet", "Téléphone", "Ville", "Adresse",
-  "Offre", "Pièces (couleur / taille)", "Nb pièces", "Total (DH)", "Statut", "Page", "Détail (JSON)",
+  "Offre", "Pièces (couleur / taille)", "Total (DH)", "Statut", "Page",
 ];
 const STATUS_COL = ORDER_HEADERS.indexOf("Statut") + 1;
 const PHONE_COL = ORDER_HEADERS.indexOf("Téléphone") + 1;
@@ -90,7 +90,7 @@ function doPost(e) {
         "'" + order.phone, // garde le 0 initial
         order.city, order.address, order.offer,
         pieces.join("\n"), // ex. « 2 × Rose / XS », une ligne par couleur et taille
-        order.count, total, "Nouvelle", clean_(data.page), JSON.stringify(items),
+        total, "Nouvelle", clean_(data.page),
       ]);
       notify_(ss, order);
       return json_({ ok: true, orderId: data.orderId });
