@@ -12,7 +12,7 @@ export const CONFIG = {
 
   // URL de l'application web Google Apps Script (Déployer → Application web).
   // Tant qu'elle est vide, les commandes ne sont PAS enregistrées (mode démo).
-  sheetUrl: "",
+  sheetUrl: "https://script.google.com/macros/s/AKfycbwWHMjmQliqiNotAeZcAkVq5l_rOfNM8O85BqLsdh_4myzbeXj-PoJiF5dq_o2ST7Lm/exec",
 
   // Contact (liens provisoires, à remplacer)
   phone: "+212 600 000 000",
