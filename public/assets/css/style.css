@@ -100,10 +100,10 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .topbar p { display: inline-flex; align-items: center; gap: 8px; }
 @media (max-width: 540px) { .topbar__more { display: none; } }
 @media (max-width: 899px) { .hero__media { width: min(82%, 420px); } }
-.header__inner { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; height: var(--header-h); gap: var(--s3); }
+.header__inner { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; /* equal sides keep the logo centered */ align-items: center; height: var(--header-h); gap: var(--s3); }
 .header__logo { justify-self: center; }
 .header__nav { display: none; }
-.header__actions { display: flex; align-items: center; gap: 2px; }
+.header__actions { display: flex; align-items: center; justify-content: flex-end; gap: 2px; }
 .header__wa { display: none; }
 
 .logo { display: inline-flex; align-items: center; font-family: var(--f-display); font-size: 1.75rem; letter-spacing: .34em; line-height: 1; color: var(--ink); padding-left: .34em; /* balance tracking */ }
