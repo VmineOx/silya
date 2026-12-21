@@ -1,11 +1,23 @@
 import { CONFIG } from "../config.js";
-import { $, esc, icon, price } from "../ui.js";
+import { $, esc, icon, price, track } from "../ui.js";
 import { initLayout } from "../layout.js";
 
 initLayout();
 
 let order = null;
 try { order = JSON.parse(sessionStorage.getItem("silya:lastOrder")); } catch { /* none */ }
+
+// Conversion events: sent once per order (a reload of this page sends nothing).
+if (order?.orderId && sessionStorage.getItem("silya:tracked") !== order.orderId) {
+  sessionStorage.setItem("silya:tracked", order.orderId);
+  const data = {
+    value: order.total, currency: "MAD", content_type: "product",
+    content_ids: [...new Set(order.items.map((i) => i.slug))],
+    num_items: order.items.reduce((s, i) => s + i.qty, 0),
+  };
+  track("Lead", data, "lead-" + order.orderId);
+  track("Purchase", data, order.orderId);
+}
 
 const first = order?.customer?.name?.split(/\s+/)[0];
 const phone = order?.customer?.phone?.replace(/(\d{2})(?=\d)/g, "$1 ");

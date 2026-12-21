@@ -227,17 +227,18 @@ export function carousel(scroller) {
 }
 
 // ── Tracking hook (Meta / TikTok pixel later) ────────────────
-export function track(event, data = {}) {
+// eventId (optional): same id for the same action, so Meta/TikTok never count it twice.
+export function track(event, data = {}, eventId) {
   try {
-    window.fbq?.("track", event, data);
+    window.fbq?.("track", event, data, eventId ? { eventID: eventId } : undefined);
     const tt = TIKTOK_EVENTS[event];
     if (tt && window.ttq?.track) {
       const ids = data.content_ids || [];
       window.ttq.track(tt, {
         ...(data.value != null ? { value: data.value, currency: data.currency || "MAD" } : {}),
         ...(data.content_name ? { content_name: data.content_name } : {}),
-        ...(ids.length ? { content_type: "product", contents: ids.map((id) => ({ content_id: id })) } : {}),
-      });
+        ...(ids.length ? { content_type: "product", contents: ids.map((id) => ({ content_id: id, quantity: data.num_items || 1 })) } : {}),
+      }, eventId ? { event_id: eventId } : undefined);
     }
   } catch (_) { /* ignore */ }
 }

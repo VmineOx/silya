@@ -173,8 +173,8 @@ export async function placeOrder({ customer, items: list, total: sum, offer }) {
     page: location.href,
   };
   await sendToSheet(order);
-  track("Lead", { value: order.total, currency: "MAD", content_ids: order.items.map((i) => i.slug) });
-  track("Purchase", { value: order.total, currency: "MAD" });
+  // Lead + Purchase are sent from the thank-you page (merci.js): sending them here,
+  // right before leaving the page, can lose them.
   sessionStorage.setItem("silya:lastOrder", JSON.stringify({ ...order, items: list.map((it) => ({ ...it, lineTotal: it.qty * it.unitPrice })) }));
   location.href = "/merci";
 }
