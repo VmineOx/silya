@@ -21,12 +21,15 @@ export const CROP_TOP = {
     { name: "Marron", hex: "#4b2e24", image: IMG + "marron.webp" },
   ],
 
-  // Offres : nombre de pièces, prix, ancien prix (barré), étiquette (ou null)
+  // Offres : titre affiché, nombre de pièces, prix, ancien prix (barré), étiquette (ou null)
   offers: [
-    { pieces: 3, price: 150, oldPrice: 200, tag: null, image: IMG + "pack-3.webp" },
-    { pieces: 5, price: 200, oldPrice: 250, tag: "Recommandé", image: IMG + "pack-5.webp" },
-    { pieces: 8, price: 320, oldPrice: 400, tag: null, image: IMG + "pack-8.webp" },
+    { title: "Offre de 3 crop tops", pieces: 3, price: 150, oldPrice: 200, tag: null, image: IMG + "pack-3.webp" },
+    { title: "Offre pour 5 crop tops ⭐", pieces: 5, price: 200, oldPrice: 250, tag: "Recommandé", image: IMG + "pack-5.webp" },
+    { title: "Meilleure offre : 8 crop tops", pieces: 8, price: 320, oldPrice: 400, tag: null, image: IMG + "pack-8.webp" },
   ],
+
+  // Lien de la page produit (à utiliser dans vos publicités)
+  url: "/produits/crop-top-manches-longues",
 
   // Photos supplémentaires de la galerie (après les 6 couleurs)
   extraImages: [

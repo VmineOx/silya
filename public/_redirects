@@ -1,6 +1,9 @@
 # Cloudflare routing — clean URLs
 # (/livraison, /merci… are served from livraison.html, merci.html… automatically)
 
+# Page produit du crop top (lien à mettre dans les publicités)
+/produits/crop-top-manches-longues  /crop-top  200
+
 # Boutique à un seul produit : les anciennes pages renvoient vers l'accueil.
 /collection     /  302
 /produit        /  302

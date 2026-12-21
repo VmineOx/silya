@@ -46,6 +46,8 @@ Ouvrez ensuite http://localhost:4321.
 
 Le site présente actuellement un seul produit : le crop top manches longues.
 
-- **Prix, offres, couleurs, tailles, textes** : `public/assets/js/crop-top.js`
+- **Page produit (lien pour vos publicités)** : wearsilya.com/produits/crop-top-manches-longues, avec le formulaire de commande sur la page
+- **Page d'accueil** : présentation générale de la boutique et du produit
+- **Prix, offres (titres), couleurs, tailles, textes** : `public/assets/js/crop-top.js`
 - **Photos** : `public/images/crop-top/` (originaux dans `source-images/`, non publiés)
 - **Revenir à la boutique complète** : mettre `singleProduct: false` dans `public/assets/js/config.js`, dans `public/_redirects` supprimer les 4 lignes « 302 » et réactiver les 2 lignes en commentaire, et remettre l'ancienne page d'accueil (`archive/boutique-complete/index.html`) à la place de `public/index.html`.

@@ -6,7 +6,7 @@ import { $, esc, icon, price, track } from "./ui.js";
 import { sendToSheet } from "./api.js";
 import { openDialog } from "./layout.js";
 
-const CITIES = ["Casablanca", "Rabat", "Salé", "Témara", "Kénitra", "Mohammédia", "Marrakech", "Fès", "Meknès", "Tanger", "Tétouan", "Agadir", "Inezgane", "Aït Melloul", "Oujda", "Nador", "Béni Mellal", "Khouribga", "El Jadida", "Safi", "Essaouira", "Settat", "Berrechid", "Khémisset", "Larache", "Ksar El Kébir", "Al Hoceïma", "Taza", "Errachidia", "Ouarzazate", "Guelmim", "Laâyoune", "Dakhla", "Tiznit", "Taroudant", "Berkane", "Taourirt", "Sidi Kacem", "Sidi Slimane", "Khénifra", "Azrou", "Ifrane", "Fquih Ben Salah", "Youssoufia", "Benslimane", "Bouskoura", "Skhirat", "Chefchaouen", "Fnideq", "M'diq", "Martil", "Ouezzane", "Sefrou", "Midelt", "Zagora", "Tan-Tan", "Smara", "Bouznika", "Had Soualem", "Dar Bouazza"];
+export const CITIES = ["Casablanca", "Rabat", "Salé", "Témara", "Kénitra", "Mohammédia", "Marrakech", "Fès", "Meknès", "Tanger", "Tétouan", "Agadir", "Inezgane", "Aït Melloul", "Oujda", "Nador", "Béni Mellal", "Khouribga", "El Jadida", "Safi", "Essaouira", "Settat", "Berrechid", "Khémisset", "Larache", "Ksar El Kébir", "Al Hoceïma", "Taza", "Errachidia", "Ouarzazate", "Guelmim", "Laâyoune", "Dakhla", "Tiznit", "Taroudant", "Berkane", "Taourirt", "Sidi Kacem", "Sidi Slimane", "Khénifra", "Azrou", "Ifrane", "Fquih Ben Salah", "Youssoufia", "Benslimane", "Bouskoura", "Skhirat", "Chefchaouen", "Fnideq", "M'diq", "Martil", "Ouezzane", "Sefrou", "Midelt", "Zagora", "Tan-Tan", "Smara", "Bouznika", "Had Soualem", "Dar Bouazza"];
 
 let dialog, items = [], opts = {};
 
@@ -74,7 +74,7 @@ export function normalizePhone(raw) {
   return /^0[5-7]\d{8}$/.test(d) ? d : null;
 }
 
-const rules = {
+export const rules = {
   name: (v) => (v.length < 3 ? "Entrez votre nom et prénom." : !/\p{L}/u.test(v) ? "Le nom doit contenir des lettres." : ""),
   phone: (v) => (!v ? "Entrez votre numéro de téléphone." : !normalizePhone(v) ? "Entrez un numéro marocain à 10 chiffres qui commence par 05, 06 ou 07." : ""),
   city: (v) => (v.length < 2 ? "Entrez votre ville." : ""),
@@ -137,35 +137,46 @@ async function submit(e) {
   }
   alertBox.hidden = true;
 
+  setButton(true);
+  try {
+    await placeOrder({
+      customer: { name: form.elements.name.value, phone: form.elements.phone.value, city: form.elements.city.value, address: form.elements.address.value },
+      items, total: total(), offer: opts.offer,
+    });
+  } catch {
+    setButton(false);
+    alertBox.hidden = false;
+    alertBox.innerHTML = SEND_ERROR;
+    alertBox.focus();
+  }
+}
+
+export const SEND_ERROR = `La commande n'a pas pu être envoyée. Vérifiez votre connexion internet puis réessayez, ou commandez sur <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener" style="text-decoration:underline">WhatsApp</a>.`;
+
+// Sends an order to the Google Sheet, then opens the thank-you page.
+// Used by the order dialog and by the order form on the product page.
+// Throws if the order could not be sent.
+export async function placeOrder({ customer, items: list, total: sum, offer }) {
   const order = {
     type: "order",
     orderId: "SIL-" + Date.now().toString(36).toUpperCase().slice(-6) + Math.floor(Math.random() * 90 + 10),
     createdAt: new Date().toISOString(),
     customer: {
-      name: form.elements.name.value.trim(),
-      phone: normalizePhone(form.elements.phone.value),
-      city: form.elements.city.value.trim(),
-      address: form.elements.address.value.trim(),
+      name: customer.name.trim(),
+      phone: normalizePhone(customer.phone),
+      city: customer.city.trim(),
+      address: customer.address.trim(),
     },
-    items: items.map(({ image, ...rest }) => ({ ...rest, lineTotal: rest.qty * rest.unitPrice })),
-    total: total(),
-    ...(opts.offer ? { offer: opts.offer } : {}),
+    items: list.map(({ image, ...rest }) => ({ ...rest, lineTotal: rest.qty * rest.unitPrice })),
+    total: sum ?? list.reduce((s, it) => s + it.qty * it.unitPrice, 0),
+    ...(offer ? { offer } : {}),
     page: location.href,
   };
-
-  setButton(true);
-  try {
-    await sendToSheet(order);
-    track("Lead", { value: order.total, currency: "MAD", content_ids: order.items.map((i) => i.slug) });
-    track("Purchase", { value: order.total, currency: "MAD" });
-    sessionStorage.setItem("silya:lastOrder", JSON.stringify({ ...order, items: items.map((it) => ({ ...it, lineTotal: it.qty * it.unitPrice })) }));
-    location.href = "/merci";
-  } catch {
-    setButton(false);
-    alertBox.hidden = false;
-    alertBox.innerHTML = `La commande n'a pas pu être envoyée. Vérifiez votre connexion internet puis réessayez, ou commandez sur <a href="https://wa.me/${CONFIG.whatsapp}" target="_blank" rel="noopener" style="text-decoration:underline">WhatsApp</a>.`;
-    alertBox.focus();
-  }
+  await sendToSheet(order);
+  track("Lead", { value: order.total, currency: "MAD", content_ids: order.items.map((i) => i.slug) });
+  track("Purchase", { value: order.total, currency: "MAD" });
+  sessionStorage.setItem("silya:lastOrder", JSON.stringify({ ...order, items: list.map((it) => ({ ...it, lineTotal: it.qty * it.unitPrice })) }));
+  location.href = "/merci";
 }
 
 // options (optional): { offer: "Pack 3 pièces", total: 150, oldTotal: 200, image }

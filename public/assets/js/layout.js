@@ -1,6 +1,7 @@
 // Shared header, mobile menu, search and footer for every page.
 import { CONFIG, whatsappLink } from "./config.js";
 import { CATEGORIES, PRODUCTS } from "./data.js";
+import { CROP_TOP } from "./crop-top.js";
 import { $, $$, esc, icon, price, productUrl, categoryUrl, coverImage, track } from "./ui.js";
 import { sendToSheet } from "./api.js";
 
@@ -8,13 +9,13 @@ const path = location.pathname.replace(/\/+$/, "") || "/";
 
 const logo = (cls = "") => `<a class="logo ${cls}" href="/" aria-label="Silya, accueil"><span>SILYA</span></a>`;
 
-// Single-product mode: menu links point to sections of the home page.
-const SINGLE_LINKS = [["/#commander", "Commander"], ["/#couleurs", "Les couleurs"], ["/#questions", "Questions fréquentes"]];
+// Single-product mode: the product page, then sections of the home page.
+const SINGLE_LINKS = [["/", "Accueil"], [CROP_TOP.url, "Le crop top"], ["/#couleurs", "Les couleurs"], ["/#questions", "Questions fréquentes"]];
 
 function header() {
   const single = CONFIG.singleProduct;
   const nav = single
-    ? SINGLE_LINKS.map(([href, name]) => `<li><a href="${href}">${esc(name)}</a></li>`).join("")
+    ? SINGLE_LINKS.map(([href, name]) => `<li><a href="${href}" ${path === href ? 'aria-current="page"' : ""}>${esc(name)}</a></li>`).join("")
     : CATEGORIES.map((c) => {
       const href = categoryUrl(c.slug);
       return `<li><a href="${href}" ${path === href ? 'aria-current="page"' : ""}>${esc(c.name)}</a></li>`;

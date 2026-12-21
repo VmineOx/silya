@@ -15,19 +15,18 @@ const rules = (await readFile(join(ROOT, "_redirects"), "utf8"))
 
 const matches = (from, path) => (from.endsWith("/*") ? path.startsWith(from.slice(0, -1)) : path === from || path === from + "/");
 
-// Mimics Cloudflare: _redirects rules, then "/page" → "page.html"
+// Mimics Cloudflare: the first matching _redirects rule wins, then "/page" → "page.html"
 function rewrite(path) {
-  for (const { from, to, status } of rules) {
-    if (status === 200 && matches(from, path)) { path = to; break; }
-  }
+  const rule = rules.find((r) => matches(r.from, path));
+  if (rule && rule.status === 200) path = rule.to;
   if (path === "/") return "/index.html";
   return extname(path) ? path : path.replace(/\/$/, "") + ".html";
 }
 
 createServer(async (req, res) => {
   const url = new URL(req.url, "http://x");
-  const redirect = rules.find((r) => (r.status === 301 || r.status === 302) && matches(r.from, url.pathname));
-  if (redirect) { res.writeHead(redirect.status, { Location: redirect.to }); return res.end(); }
+  const redirect = rules.find((r) => matches(r.from, url.pathname));
+  if (redirect && (redirect.status === 301 || redirect.status === 302)) { res.writeHead(redirect.status, { Location: redirect.to }); return res.end(); }
   const target = normalize(join(ROOT, decodeURIComponent(rewrite(url.pathname)))).replace(/[\\/]+$/, "");
   try {
     if (!target.startsWith(ROOT)) throw new Error("outside");
