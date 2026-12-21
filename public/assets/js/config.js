@@ -13,6 +13,9 @@ export const CONFIG = {
   // Meta Pixel (Gestionnaire d'événements). Vide = pas de pixel.
   metaPixelId: "1729010518837626",
 
+  // TikTok Pixel (Gestionnaire d'événements TikTok). Vide = pas de pixel.
+  tiktokPixelId: "DCKNAARC77U95FDGGOU0",
+
   // URL de l'application web Google Apps Script (Déployer → Application web).
   // Tant qu'elle est vide, les commandes ne sont PAS enregistrées (mode démo).
   sheetUrl: "https://script.google.com/macros/s/AKfycbwWHMjmQliqiNotAeZcAkVq5l_rOfNM8O85BqLsdh_4myzbeXj-PoJiF5dq_o2ST7Lm/exec",

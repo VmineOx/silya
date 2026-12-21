@@ -1,7 +1,7 @@
 // Contact page: a simple message form (sent to the Google Sheet, "Messages" tab).
 import { initLayout } from "../layout.js";
 import { CONFIG } from "../config.js";
-import { $, esc, icon } from "../ui.js";
+import { $, esc, icon, track } from "../ui.js";
 import { renderPerks } from "../sections.js";
 import { sendToSheet } from "../api.js";
 
@@ -65,6 +65,7 @@ form.addEventListener("submit", async (e) => {
       type: "contact", createdAt: new Date().toISOString(), page: location.pathname,
       name: v("name"), email: v("email"), phone: v("phone"), message: v("message"),
     });
+    track("Contact");
     form.outerHTML = `
       <div class="cform__done" role="status" tabindex="-1" id="ct-done">
         <span class="cform__check">${icon("check", 24)}</span>

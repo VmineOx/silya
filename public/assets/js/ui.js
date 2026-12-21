@@ -13,6 +13,38 @@ if (CONFIG.metaPixelId && !window.fbq) {
   q("track", "PageView");
 }
 
+// ── TikTok Pixel: same idea (TikTok's own loader, calls queued until it loads). ──
+if (CONFIG.tiktokPixelId && !window.ttq) {
+  const t = "ttq", ttq = (window[t] = []);
+  window.TiktokAnalyticsObject = t;
+  ttq.methods = ["page", "track", "identify", "instances", "debug", "on", "off", "once", "ready", "alias", "group", "enableCookie", "disableCookie", "holdConsent", "revokeConsent", "grantConsent"];
+  ttq.setAndDefer = (o, m) => { o[m] = function () { o.push([m].concat(Array.prototype.slice.call(arguments, 0))); }; };
+  ttq.methods.forEach((m) => ttq.setAndDefer(ttq, m));
+  ttq.instance = (id) => { const e = ttq._i[id] || []; ttq.methods.forEach((m) => ttq.setAndDefer(e, m)); return e; };
+  ttq.load = (id, opts) => {
+    const src = "https://analytics.tiktok.com/i18n/pixel/events.js";
+    ttq._i = ttq._i || {}; ttq._i[id] = []; ttq._i[id]._u = src;
+    ttq._t = ttq._t || {}; ttq._t[id] = +new Date();
+    ttq._o = ttq._o || {}; ttq._o[id] = opts || {};
+    const s = document.createElement("script");
+    s.async = true; s.src = `${src}?sdkid=${id}&lib=${t}`;
+    document.head.appendChild(s);
+  };
+  ttq.load(CONFIG.tiktokPixelId);
+  ttq.page();
+}
+
+// Our event names → TikTok's standard event names
+const TIKTOK_EVENTS = {
+  ViewContent: "ViewContent",
+  CustomizeProduct: "AddToCart",
+  InitiateCheckout: "InitiateCheckout",
+  Lead: "PlaceAnOrder",
+  Purchase: "Purchase",
+  CompleteRegistration: "CompleteRegistration",
+  Contact: "Contact",
+};
+
 // ── Helpers ──────────────────────────────────────────────────
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -198,7 +230,15 @@ export function carousel(scroller) {
 export function track(event, data = {}) {
   try {
     window.fbq?.("track", event, data);
-    window.ttq?.track?.(event === "Lead" ? "SubmitForm" : event, data);
+    const tt = TIKTOK_EVENTS[event];
+    if (tt && window.ttq?.track) {
+      const ids = data.content_ids || [];
+      window.ttq.track(tt, {
+        ...(data.value != null ? { value: data.value, currency: data.currency || "MAD" } : {}),
+        ...(data.content_name ? { content_name: data.content_name } : {}),
+        ...(ids.length ? { content_type: "product", contents: ids.map((id) => ({ content_id: id })) } : {}),
+      });
+    }
   } catch (_) { /* ignore */ }
 }
 
