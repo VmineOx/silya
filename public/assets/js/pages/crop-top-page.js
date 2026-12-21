@@ -96,8 +96,7 @@ $("#pdp").innerHTML = `
           </fieldset>
 
           <button class="btn btn--buy btn--lg btn--block" type="submit" id="cod-submit"></button>
-          <p class="cod__cash">${icon("cash", 18)} Vous payez en espèces à la réception. Rien à payer maintenant.</p>
-          <a class="btn btn--line btn--block" href="${whatsappLink(`Bonjour Silya, j'ai une question sur le ${P.name}.`)}" target="_blank" rel="noopener">${icon("chat", 18)} Une question ? WhatsApp</a>
+          <p class="cod__cash">${icon("cash", 18)} Paiement à la réception · <a href="${whatsappLink(`Bonjour Silya, j'ai une question sur le ${P.name}.`)}" target="_blank" rel="noopener">Une question ? WhatsApp</a></p>
           <p class="order__legal">En commandant, vous acceptez nos <a href="/conditions" target="_blank">conditions générales de vente</a>.</p>
         </form>
       </div>
@@ -136,17 +135,18 @@ function renderOffer() {
   $$(".ofr").forEach((el) => {
     const i = +el.dataset.i, on = i === state.offer, body = $(".ofr__body", el);
     el.classList.toggle("is-on", on);
-    body.innerHTML = on ? state.pieces.slice(0, o.pieces).map((pc, k) => `
+    // "Couleur / Taille" shown once above the rows; each select keeps its own hidden label
+    body.innerHTML = on ? `<div class="ofr__labels" aria-hidden="true"><span></span><span>Couleur</span><span>Taille</span></div>` + state.pieces.slice(0, o.pieces).map((pc, k) => `
       <div class="ofr__row">
         <span class="ofr__n" aria-hidden="true">${k + 1}.</span>
         <div class="ofr__field">
-          <label for="pc-${k}">Couleur<span class="sr-only"> de la pièce ${k + 1}</span></label>
+          <label class="sr-only" for="pc-${k}">Couleur de la pièce ${k + 1}</label>
           <div class="select"><select id="pc-${k}" data-k="${k}" data-f="color">
             ${P.colors.map((c, ci) => `<option value="${ci}" ${ci === pc.color ? "selected" : ""}>${esc(c.name)}</option>`).join("")}
           </select>${icon("chevron-down", 16)}</div>
         </div>
         <div class="ofr__field">
-          <label for="ps-${k}">Taille<span class="sr-only"> de la pièce ${k + 1}</span></label>
+          <label class="sr-only" for="ps-${k}">Taille de la pièce ${k + 1}</label>
           <div class="select"><select id="ps-${k}" data-k="${k}" data-f="size" aria-invalid="false">
             <option value="">Choisir</option>
             ${P.sizes.map((s) => `<option ${s === pc.size ? "selected" : ""}>${s}</option>`).join("")}

@@ -773,3 +773,38 @@ body:has(.buy--form) .to-top { display: none; }
   86% { transform: translateY(2px); }
   90% { transform: translateY(-1px); }
 }
+
+/* Order form: compact layout (all screens), tighter still on phones */
+.ofr__labels { display: grid; grid-template-columns: 22px 1fr 1fr; gap: 8px; font-weight: 700; font-size: .8125rem; margin-bottom: -2px; }
+.ofr__row { align-items: center; }
+.ofr__n { padding-bottom: 0; }
+.cod__cash a { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 599px) {
+  .cod { gap: 14px; margin-top: var(--s4); }
+  .cod__h { font-size: .9375rem; margin-bottom: 8px; }
+  .cod__offers { gap: 8px; }
+  .ofr__head { grid-template-columns: 44px 1fr auto; gap: 10px; padding: 8px 10px; }
+  .ofr__head img { width: 44px; height: 44px; }
+  .ofr__title { font-size: .9375rem; }
+  .ofr__price strong { font-size: 1rem; }
+  .ofr__body { gap: 6px; padding: 0 10px 10px; }
+  .ofr__row, .ofr__labels { grid-template-columns: 18px 1fr 1fr; gap: 6px; }
+  .ofr__field select { min-height: 40px; padding-block: 6px; }
+  .cod__fields { gap: 8px; }
+  .cfield { grid-template-columns: 92px 1fr; }
+  .cfield label { font-size: .875rem; }
+  .cfield__icon { width: 40px; }
+  .cfield input { min-height: 44px; padding-block: 8px; }
+  .cod__sum { padding: 10px 14px; gap: 4px; font-size: .875rem; }
+  .cod__total { padding-top: 6px; font-size: 1rem; }
+  .cod__total span:last-child { font-size: 1.125rem; }
+  .cod__shipopt { padding: 10px 14px; }
+  .cod__cash { margin-top: -6px; font-size: .8125rem; }
+  .cod .order__legal { margin-top: -10px; }
+}
+@media (max-width: 599px) {
+  .ofr__title { font-size: .875rem; }
+  .ofr__price strong { font-size: .9375rem; }
+  .ofr__price s { font-size: .75rem; }
+  .cod__shipopt { font-size: .875rem; }
+}
