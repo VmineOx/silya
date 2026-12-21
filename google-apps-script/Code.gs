@@ -19,7 +19,7 @@ const NEWSLETTER_SHEET = "Newsletter";
 
 const ORDER_HEADERS = [
   "Date", "N° commande", "Nom complet", "Téléphone", "Ville", "Adresse",
-  "Produits", "Taille", "Couleur", "Quantité", "Total (DH)", "Statut", "Page", "Détail (JSON)",
+  "Offre", "Pièces (couleur / taille)", "Nb pièces", "Total (DH)", "Statut", "Page", "Détail (JSON)",
 ];
 const NEWSLETTER_HEADERS = ["Date", "E-mail", "Page"];
 
@@ -51,9 +51,9 @@ function doPost(e) {
         "'" + String(c.phone || "").replace(/[^\d+]/g, ""), // garde le 0 initial
         clean_(c.city),
         clean_(c.address),
-        items.map((it) => clean_(it.name)).join("\n"),
-        items.map((it) => clean_(it.size)).join("\n"),
-        items.map((it) => clean_(it.color)).join("\n"),
+        clean_(data.offer || (items.length ? items[0].name : "")),
+        // ex. « 2 × Rose / XS » — une ligne par couleur et taille
+        items.map((it) => Number(it.qty || 0) + " × " + clean_(it.color) + " / " + clean_(it.size)).join("\n"),
         items.reduce((s, it) => s + Number(it.qty || 0), 0),
         total,
         "Nouvelle",
