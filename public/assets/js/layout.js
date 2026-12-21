@@ -10,7 +10,7 @@ const path = location.pathname.replace(/\/+$/, "") || "/";
 const logo = (cls = "") => `<a class="logo ${cls}" href="/" aria-label="Silya, accueil"><span>SILYA</span></a>`;
 
 // Single-product mode: the product page, then sections of the home page.
-const SINGLE_LINKS = [["/", "Accueil"], [CROP_TOP.url, "Le crop top"], ["/#couleurs", "Les couleurs"], ["/#questions", "Questions fréquentes"]];
+const SINGLE_LINKS = [["/", "Accueil"], [CROP_TOP.url, "Le crop top"], ["/livraison", "Livraison"], ["/#questions", "Questions fréquentes"], ["/contact", "Contact"]];
 
 function header() {
   const single = CONFIG.singleProduct;
@@ -21,7 +21,7 @@ function header() {
       return `<li><a href="${href}" ${path === href ? 'aria-current="page"' : ""}>${esc(c.name)}</a></li>`;
     }).join("");
   const drawerNav = single
-    ? [...SINGLE_LINKS, ["/livraison", "Livraison"], ["/retours", "Retours et échanges"]].map(([href, name]) => `<li><a href="${href}">${esc(name)}</a></li>`).join("")
+    ? [...SINGLE_LINKS.slice(0, 3), ["/retours", "Retours et échanges"], ...SINGLE_LINKS.slice(3)].map(([href, name]) => `<li><a href="${href}">${esc(name)}</a></li>`).join("")
     : `<li><a href="/collections/tout">Tous les produits</a></li>
       ${CATEGORIES.map((c) => `<li><a href="${categoryUrl(c.slug)}">${esc(c.name)}</a></li>`).join("")}`;
   return `
@@ -78,6 +78,7 @@ function footer() {
     <nav class="footer__links" aria-label="Informations">
       <h2 class="footer__h">Informations</h2>
       <ul>
+        <li><a href="/contact">Contact</a></li>
         <li><a href="/livraison">Politique de livraison</a></li>
         <li><a href="/retours">Retours et échanges</a></li>
         <li><a href="/confidentialite">Politique de confidentialité</a></li>

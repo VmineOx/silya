@@ -26,6 +26,9 @@ export const CONFIG = {
   // Livraison
   deliveryText: "Livraison gratuite partout au Maroc",
   deliveryTime: "24h à 48h",
+
+  // Horaires affichés sur la page Contact (à adapter)
+  hours: "Tous les jours, de 9h à 21h",
   currency: "DH",
 };
 
