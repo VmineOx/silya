@@ -40,7 +40,7 @@ $("#contact").innerHTML = `
     <p class="form-alert" id="ct-alert" role="alert" tabindex="-1" hidden></p>
     <button class="cform__send" type="submit" id="ct-submit">Envoyer</button>
   </form>
-  <p class="cform__after">${icon("clock", 18)} Disponibles ${esc(CONFIG.hours)}</p>`;
+`;
 
 const form = $("#contact-form"), alertBox = $("#ct-alert"), btn = $("#ct-submit");
 const v = (n) => form.elements[n].value.trim();
