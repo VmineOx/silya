@@ -808,3 +808,20 @@ body:has(.buy--form) .to-top { display: none; }
   .ofr__price s { font-size: .75rem; }
   .cod__shipopt { font-size: .875rem; }
 }
+
+/* Customer fields: label above, grey icon box, left-aligned placeholder */
+.cod__fields { gap: 14px; }
+.cfield, .cfield--x { grid-template-columns: 1fr; gap: 6px; }
+.cfield label { font-size: 1rem; font-weight: 800; color: #8a2f38; }
+.cfield .req { color: #c0262d; }
+.cfield__box { border: 1px solid #c9c4c5; border-radius: 6px; }
+.cfield__icon { width: 44px; background: #e2e0e0; border-right: 1px solid #c9c4c5; color: var(--ink); }
+.cfield input { min-height: 44px; }
+.cfield input:placeholder-shown { text-align: left; }
+.cfield .field__error { grid-column: 1; }
+@media (max-width: 599px) {
+  .cod__fields { gap: 12px; }
+  .cfield { grid-template-columns: 1fr; }
+  .cfield label { font-size: .9375rem; }
+  .cfield__icon { width: 44px; }
+}

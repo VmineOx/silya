@@ -23,11 +23,19 @@ const offer = () => P.offers[state.offer];
 $("#desc-intro").textContent = P.intro;
 $("#specs").innerHTML = P.highlights.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
 
+// Solid icons for the customer fields (Material icons, Apache 2.0)
+const SOLID = {
+  user: "M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z",
+  phone: "M20.01 15.38c-1.23 0-2.42-.2-3.53-.56a.977.977 0 0 0-1.01.24l-1.57 1.97c-2.83-1.35-5.48-3.9-6.89-6.83l1.95-1.66c.27-.28.35-.67.24-1.02-.37-1.11-.56-2.3-.56-3.53 0-.54-.45-.99-.99-.99H4.19C3.65 3 3 3.24 3 3.99 3 13.28 10.73 21 20.01 21c.71 0 .99-.63.99-1.18v-3.45c0-.54-.45-.99-.99-.99z",
+  pin: "M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z",
+};
+const solidIcon = (name) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="${SOLID[name]}"/></svg>`;
+
 const FIELDS = [
   ["name", "Nom et prénom", "user", "الاسم الكامل", 'autocomplete="name" maxlength="80" dir="auto"'],
   ["phone", "Téléphone", "phone", "الهاتف", 'type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="auto"'],
   ["address", "Adresse", "pin", "العنوان", 'autocomplete="street-address" maxlength="250" dir="auto"'],
-  ["city", "Ville", "city", "المدينة", 'list="cities" autocomplete="address-level2" maxlength="60" dir="auto"'],
+  ["city", "Ville", "pin", "المدينة", 'list="cities" autocomplete="address-level2" maxlength="60" dir="auto"'],
 ];
 
 $("#pdp").innerHTML = `
@@ -79,7 +87,7 @@ $("#pdp").innerHTML = `
             <div class="cfield">
               <label for="f-${n}">${label} <span class="req" aria-hidden="true">*</span></label>
               <div class="cfield__box">
-                <span class="cfield__icon">${icon(ic, 18)}</span>
+                <span class="cfield__icon">${solidIcon(ic)}</span>
                 <input id="f-${n}" name="${n}" placeholder="${ph}" required aria-describedby="e-${n}" ${attrs}>
               </div>
               <p class="field__error" id="e-${n}"></p>
