@@ -15,10 +15,9 @@
  * Fonctionnement :
  *  - Chaque nouvelle commande arrive dans l'onglet « Commandes » (statut Nouvelle)
  *    et vous recevez UN e-mail par commande (rien pour les autres modifications).
- *  - Quand vous changez le « Statut » d'une ligne, elle part toute seule dans
- *    l'onglet de ce statut (Confirmées, Annulées, Pas de réponse, Expédiées,
- *    Livrées, Retournées). Remettre « Nouvelle » la renvoie dans « Commandes ».
- *  - Les onglets sont créés automatiquement la première fois qu'ils servent.
+ *  - Toutes les commandes restent dans « Commandes ». Changez le « Statut »
+ *    avec la liste : la ligne prend la couleur du statut (vert = confirmée,
+ *    rouge = annulée…). Les couleurs sont dans STATUS_COLORS.
  */
 
 // Optionnel : l'identifiant du Google Sheet où écrire (la partie entre /d/ et /edit
@@ -32,17 +31,10 @@ const NOTIFY_EMAIL = "";
 const ORDERS_SHEET = "Commandes";
 const NEWSLETTER_SHEET = "Newsletter";
 
-// Statut → onglet où la ligne est rangée
-const STATUS_TABS = {
-  "Nouvelle": ORDERS_SHEET,
-  "Confirmée": "Confirmées",
-  "Pas de réponse": "Pas de réponse",
-  "Annulée": "Annulées",
-  "Expédiée": "Expédiées",
-  "Livrée": "Livrées",
-  "Retournée": "Retournées",
-};
-const STATUSES = Object.keys(STATUS_TABS);
+const STATUSES = ["Nouvelle", "Confirmée", "Pas de réponse", "Annulée", "Expédiée", "Livrée", "Retournée"];
+
+// Anciens onglets par statut (version précédente du script) : voir regrouperCommandes().
+const OLD_STATUS_TABS = ["Confirmées", "Pas de réponse", "Annulées", "Expédiées", "Livrées", "Retournées"];
 
 // Couleur de la ligne selon son statut (fond, texte). Modifiez les codes si besoin.
 const STATUS_COLORS = {
@@ -115,26 +107,30 @@ function doPost(e) {
   }
 }
 
-// Se lance tout seul quand vous modifiez une cellule du Google Sheet.
-// Changer le « Statut » d'une commande la range dans l'onglet de ce statut.
-function onEdit(e) {
-  if (!e || !e.range) return;
-  const range = e.range, sheet = range.getSheet();
-  const tabs = Object.values(STATUS_TABS);
-  if (!tabs.includes(sheet.getName())) return;
-  if (range.getColumn() !== STATUS_COL || range.getNumColumns() !== 1 || range.getNumRows() !== 1 || range.getRow() < 2) return;
-
-  const target = STATUS_TABS[String(e.value == null ? range.getValue() : e.value).trim()];
-  if (!target || target === sheet.getName()) return;
-
-  const row = range.getRow();
-  const values = sheet.getRange(row, 1, 1, ORDER_HEADERS.length).getValues()[0].map((v, i) => {
-    if (i + 1 === PHONE_COL) return "'" + String(v); // garde le 0 initial
-    return typeof v === "string" && /^[=+\-@]/.test(v) ? "'" + v : v; // garde le texte tel quel
+// À lancer UNE fois depuis l'éditeur Apps Script (choisir « regrouperCommandes »
+// puis ▶ Exécuter) : remet dans « Commandes » les lignes rangées dans les anciens
+// onglets de statut, trie par date, puis supprime ces onglets devenus vides.
+function regrouperCommandes() {
+  const ss = spreadsheet_();
+  const main = getSheet_(ss, ORDERS_SHEET, ORDER_HEADERS);
+  let moved = 0;
+  OLD_STATUS_TABS.forEach((name) => {
+    const tab = ss.getSheetByName(name);
+    if (!tab) return;
+    const n = tab.getLastRow() - 1;
+    if (n > 0) {
+      tab.getRange(2, 1, n, ORDER_HEADERS.length).getValues().forEach((row) => {
+        main.appendRow(row.map((v, i) => {
+          if (i + 1 === PHONE_COL) return "'" + String(v); // garde le 0 initial
+          return typeof v === "string" && /^[=+\-@]/.test(v) ? "'" + v : v; // garde le texte tel quel
+        }));
+        moved++;
+      });
+    }
+    ss.deleteSheet(tab);
   });
-  const dest = getSheet_(e.source, target, ORDER_HEADERS);
-  dest.appendRow(values);
-  sheet.deleteRow(row);
+  if (main.getLastRow() > 2) main.getRange(2, 1, main.getLastRow() - 1, ORDER_HEADERS.length).sort({ column: 1, ascending: true });
+  console.log(moved + " commande(s) remise(s) dans « Commandes ».");
 }
 
 // Un e-mail par nouvelle commande (les autres modifications n'envoient rien).
