@@ -193,7 +193,7 @@ form.addEventListener("change", (e) => {
   if (t.name === "offer") {
     state.offer = +t.value;
     renderOffer();
-    track("CustomizeProduct", { content_name: offer().title, value: offer().price, currency: "MAD" });
+    track("CustomizeProduct", { content_name: offer().title, content_ids: [P.slug], num_items: offer().pieces, value: offer().price, currency: "MAD" });
   } else if (t.dataset.f === "color") {
     state.pieces[+t.dataset.k].color = +t.value;
     go(+t.value);
@@ -265,7 +265,7 @@ form.addEventListener("submit", async (e) => {
 form.addEventListener("focusin", (e) => {
   if (e.target.closest(".cfield") && !form.dataset.started) {
     form.dataset.started = "1";
-    track("InitiateCheckout", { value: offer().price, currency: "MAD" });
+    track("InitiateCheckout", { content_name: offer().title, content_ids: [P.slug], num_items: offer().pieces, value: offer().price, currency: "MAD" });
   }
 });
 

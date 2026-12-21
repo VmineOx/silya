@@ -250,3 +250,23 @@ export const socials = (cls = "") => `<ul class="socials ${cls}">${[
   ["tiktok", "TikTok", CONFIG.tiktok],
 ].filter(([, , url]) => url).map(([ic, name, url]) =>
   `<li><a href="${url}" target="_blank" rel="noopener" aria-label="Silya sur ${name}">${icon(ic, 20)}</a></li>`).join("")}</ul>`;
+
+// ── Customer matching for TikTok (Advanced Matching) ─────────
+// Email and phone are scrambled (SHA-256) in the browser before being sent:
+// TikTok can match them to an account but cannot read them.
+async function sha256(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+// phone: Moroccan number like 0612345678; email: optional
+export async function identify({ email, phone } = {}) {
+  try {
+    if (!window.ttq?.identify || !crypto?.subtle) return;
+    const data = {};
+    const mail = String(email || "").trim().toLowerCase();
+    if (mail) data.email = await sha256(mail);
+    const digits = String(phone || "").replace(/\D/g, "");
+    if (digits) data.phone_number = await sha256("+212" + digits.replace(/^(212|0)/, ""));
+    if (Object.keys(data).length) window.ttq.identify(data);
+  } catch (_) { /* ignore */ }
+}

@@ -1,5 +1,5 @@
 import { CONFIG } from "../config.js";
-import { $, esc, icon, price, track } from "../ui.js";
+import { $, esc, icon, price, track, identify } from "../ui.js";
 import { initLayout } from "../layout.js";
 
 initLayout();
@@ -15,8 +15,10 @@ if (order?.orderId && sessionStorage.getItem("silya:tracked") !== order.orderId)
     content_ids: [...new Set(order.items.map((i) => i.slug))],
     num_items: order.items.reduce((s, i) => s + i.qty, 0),
   };
-  track("Lead", data, "lead-" + order.orderId);
-  track("Purchase", data, order.orderId);
+  identify({ phone: order.customer?.phone }).finally(() => {
+    track("Lead", data, "lead-" + order.orderId);
+    track("Purchase", data, order.orderId);
+  });
 }
 
 const first = order?.customer?.name?.split(/\s+/)[0];

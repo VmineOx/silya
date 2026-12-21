@@ -186,6 +186,6 @@ export function openOrder(list, options = {}) {
   opts = options;
   renderItems();
   openDialog(dialog);
-  track("InitiateCheckout", { value: total(), currency: "MAD" });
+  track("InitiateCheckout", { content_ids: items.map((i) => i.slug), value: total(), currency: "MAD" });
   setTimeout(() => $("#f-name", dialog).focus(), 50);
 }

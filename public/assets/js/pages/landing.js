@@ -64,4 +64,4 @@ if (slide) {
   slide.addEventListener("dragstart", (e) => e.preventDefault());
 }
 
-track("ViewContent", { content_name: "Accueil" });
+track("ViewContent", { content_name: P.name, content_ids: [P.slug], value: Math.min(...P.offers.map((o) => o.price)), currency: "MAD" });
