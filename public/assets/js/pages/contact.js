@@ -1,10 +1,12 @@
 // Contact page: a simple message form (sent to the Google Sheet, "Messages" tab).
 import { initLayout } from "../layout.js";
 import { CONFIG } from "../config.js";
-import { $, esc, icon, socials } from "../ui.js";
+import { $, esc, icon } from "../ui.js";
+import { renderPerks } from "../sections.js";
 import { sendToSheet } from "../api.js";
 
 initLayout();
+renderPerks();
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const check = {
@@ -38,10 +40,7 @@ $("#contact").innerHTML = `
     <p class="form-alert" id="ct-alert" role="alert" tabindex="-1" hidden></p>
     <button class="cform__send" type="submit" id="ct-submit">Envoyer</button>
   </form>
-  <div class="cform__after">
-    <p>${icon("clock", 18)} Disponibles ${esc(CONFIG.hours)}</p>
-    ${socials()}
-  </div>`;
+  <p class="cform__after">${icon("clock", 18)} Disponibles ${esc(CONFIG.hours)}</p>`;
 
 const form = $("#contact-form"), alertBox = $("#ct-alert"), btn = $("#ct-submit");
 const v = (n) => form.elements[n].value.trim();

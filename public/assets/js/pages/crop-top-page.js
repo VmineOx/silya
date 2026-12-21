@@ -65,7 +65,7 @@ $("#pdp").innerHTML = `
       <div class="buy buy--form">
         <span class="badge">Nouveau · 6 couleurs</span>
         <h1 id="p-title">${esc(P.name)}</h1>
-        <p class="buy__price"><span class="price">Dès ${price(minOffer.price)}</span>${minOffer.oldPrice ? `<s class="price-old"><span class="sr-only">au lieu de </span>${price(minOffer.oldPrice)}</s>` : ""}<small>les ${minOffer.pieces} pièces · livraison gratuite</small></p>
+        <p class="buy__price"><span class="price">Dès ${price(minOffer.price)}</span>${minOffer.oldPrice ? `<s class="price-old"><span class="sr-only">au lieu de </span>${price(minOffer.oldPrice)}</s>` : ""}</p>
 
         <form class="cod" id="cod" novalidate>
           <fieldset class="cod__offers">
