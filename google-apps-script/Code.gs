@@ -20,6 +20,8 @@
  *  - Toutes les commandes restent dans « Commandes ». Changez le « Statut »
  *    avec la liste : la ligne prend la couleur du statut (vert = confirmée,
  *    rouge = annulée…). Les couleurs sont dans STATUS_COLORS.
+ *  - La première commande de chaque jour est précédée d'une ligne avec la date.
+ *    Pour les commandes déjà présentes : lancez une fois ajouterSeparateurs().
  */
 
 // Optionnel : l'identifiant du Google Sheet où écrire (la partie entre /d/ et /edit
@@ -38,6 +40,9 @@ const STATUSES = ["Nouvelle", "Confirmée", "Pas de réponse", "Annulée", "Exp�
 
 // Anciens onglets par statut (version précédente du script) : voir regrouperCommandes().
 const OLD_STATUS_TABS = ["Confirmées", "Pas de réponse", "Annulées", "Expédiées", "Livrées", "Retournées"];
+
+// Couleur de la ligne de date qui sépare les jours (fond, texte)
+const DAY_COLORS = ["#2a2226", "#ffffff"];
 
 // Couleur de la ligne selon son statut (fond, texte). Modifiez les codes si besoin.
 const STATUS_COLORS = {
@@ -107,8 +112,10 @@ function doPost(e) {
         count: items.reduce((s, it) => s + Number(it.qty || 0), 0),
         total,
       };
+      const now = new Date();
+      daySeparator_(ss, sheet, now);
       sheet.appendRow([
-        new Date(), order.id, order.name,
+        now, order.id, order.name,
         "'" + order.phone, // garde le 0 initial
         order.city, order.address, order.offer,
         pieces.join("\n"), // ex. « 2 × Rose / XS », une ligne par couleur et taille
@@ -148,8 +155,75 @@ function regrouperCommandes() {
     }
     ss.deleteSheet(tab);
   });
+  removeSeparators_(main); // sinon le tri par date les mélange
   if (main.getLastRow() > 2) main.getRange(2, 1, main.getLastRow() - 1, ORDER_HEADERS.length).sort({ column: 1, ascending: true });
+  ajouterSeparateurs();
   console.log(moved + " commande(s) remise(s) dans « Commandes ».");
+}
+
+// À lancer depuis l'éditeur (choisir « ajouterSeparateurs » puis ▶ Exécuter) :
+// met une ligne de date au début de chaque jour pour les commandes déjà présentes.
+// Peut être relancée sans risque : les anciennes lignes de date sont refaites.
+function ajouterSeparateurs() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000); // aucune commande ne s'ajoute pendant l'opération
+  try {
+    const ss = spreadsheet_();
+    const sheet = getSheet_(ss, ORDERS_SHEET, ORDER_HEADERS);
+    removeSeparators_(sheet);
+    const n = sheet.getLastRow() - 1;
+    if (n < 1) return;
+    const labels = sheet.getRange(2, 1, n, 1).getValues().map((r) => (r[0] instanceof Date ? dayLabel_(ss, r[0]) : ""));
+    const starts = [];
+    let current = "";
+    labels.forEach((label, i) => {
+      if (label && label !== current) { starts.push([i + 2, label]); current = label; }
+    });
+    // du bas vers le haut, pour ne pas décaler les lignes suivantes
+    starts.reverse().forEach(([row, label]) => {
+      sheet.insertRowBefore(row);
+      writeSeparator_(sheet, row, label);
+    });
+    console.log(starts.length + " ligne(s) de date ajoutée(s).");
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// Ajoute la ligne de date si c'est la première commande du jour.
+function daySeparator_(ss, sheet, date) {
+  try {
+    const label = dayLabel_(ss, date);
+    const last = sheet.getLastRow();
+    if (last > 1 && sheet.getRange(2, 1, last - 1, 1).getValues().some((r) => r[0] === label)) return;
+    writeSeparator_(sheet, last + 1, label);
+  } catch (err) {
+    console.warn("Ligne de date non ajoutée : " + err); // la commande est quand même enregistrée
+  }
+}
+
+function writeSeparator_(sheet, row, label) {
+  if (row > sheet.getMaxRows()) sheet.insertRowAfter(sheet.getMaxRows());
+  sheet.getRange(row, 1).setValue(label);
+  sheet.getRange(row, STATUS_COL).clearDataValidations(); // pas de liste « Statut » sur cette ligne
+}
+
+// Une ligne de date = le texte « 📅 … » en colonne A et pas de n° de commande.
+function removeSeparators_(sheet) {
+  const n = sheet.getLastRow() - 1;
+  if (n < 1) return;
+  const rows = sheet.getRange(2, 1, n, 2).getValues();
+  for (let i = rows.length - 1; i >= 0; i--) {
+    if (String(rows[i][0]).indexOf("📅") === 0 && rows[i][1] === "") sheet.deleteRow(i + 2);
+  }
+}
+
+// ex. « 📅 Vendredi 25 décembre 2026 » (fuseau horaire du Google Sheet)
+function dayLabel_(ss, date) {
+  const days = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"];
+  const months = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  const [u, d, m, y] = Utilities.formatDate(date, ss.getSpreadsheetTimeZone(), "u-d-M-yyyy").split("-").map(Number);
+  return "📅 " + days[u - 1] + " " + d + " " + months[m - 1] + " " + y;
 }
 
 // Un e-mail par nouvelle commande (les autres modifications n'envoient rien).
@@ -240,19 +314,28 @@ function getSheet_(ss, name, headers) {
 function colorRules_(sheet) {
   const col = "$" + colLetter_(STATUS_COL) + "2";
   const rules = sheet.getConditionalFormatRules();
-  const done = rules.some((r) => {
+  const has = (text) => rules.some((r) => {
     const c = r.getBooleanCondition();
-    return c && String(c.getCriteriaValues()[0]).indexOf(col + "=") !== -1;
+    return c && String(c.getCriteriaValues()[0]).indexOf(text) !== -1;
   });
-  if (done) return;
   const area = sheet.getRange("A2:" + colLetter_(ORDER_HEADERS.length));
-  const added = STATUSES.map((s) => SpreadsheetApp.newConditionalFormatRule()
+  const added = [];
+  // Ligne de date : une date en colonne A, pas de n° de commande en colonne B.
+  // (sans virgule ni point-virgule : marche quelle que soit la langue du Sheet)
+  if (!has('($B2="")')) added.push(SpreadsheetApp.newConditionalFormatRule()
+    .whenFormulaSatisfied('=($A2<>"")*($B2="")')
+    .setBackground(DAY_COLORS[0])
+    .setFontColor(DAY_COLORS[1])
+    .setBold(true)
+    .setRanges([area])
+    .build());
+  if (!has(col + "=")) added.push(...STATUSES.map((s) => SpreadsheetApp.newConditionalFormatRule()
     .whenFormulaSatisfied("=" + col + '="' + s + '"')
     .setBackground(STATUS_COLORS[s][0])
     .setFontColor(STATUS_COLORS[s][1])
     .setRanges([area])
-    .build());
-  sheet.setConditionalFormatRules(rules.concat(added));
+    .build()));
+  if (added.length) sheet.setConditionalFormatRules(rules.concat(added));
 }
 
 function colLetter_(n) {
