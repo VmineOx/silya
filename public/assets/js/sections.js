@@ -21,7 +21,7 @@ export function renderColorList(sel = "#color-list") {
 
 export function renderSteps(sel = "#steps") {
   fill(sel, [
-    ["bag", "Choisissez votre offre", "3, 5 ou 8 pièces, avec la couleur et la taille de chacune."],
+    ["bag", "Choisissez votre offre", "3 ou 5 pièces, avec la couleur et la taille de chacune."],
     ["phone", "Nous vous appelons", "Notre équipe confirme avec vous la commande et l'adresse de livraison."],
     ["cash", "Recevez et payez", `Livraison gratuite en ${CONFIG.deliveryTime}. Vous payez en espèces au livreur.`],
   ].map(([i, t, s]) => `<li>${icon(i, 28)}<div><h3>${t}</h3><p>${s}</p></div></li>`).join(""));
@@ -33,7 +33,7 @@ export function renderFaq(sel = "#faq") {
     ["Combien coûte la livraison ?", `Rien : la livraison est gratuite partout au Maroc. Votre colis arrive en ${CONFIG.deliveryTime} après la confirmation de votre commande.`],
     ["Puis-je mélanger les couleurs et les tailles ?", "Oui. Dans votre offre, vous choisissez la couleur et la taille de chaque pièce, une par une."],
     ["Quelle taille choisir ?", `Prenez votre taille habituelle : le tissu élastique s'adapte à la silhouette. Un doute ? <a class="link" href="/contact">Écrivez-nous</a>, nous vous conseillons.`],
-    ["Puis-je commander une seule pièce ?", "Le crop top est vendu par 3, 5 ou 8 pièces. Plus l'offre est grande, plus le prix par pièce baisse."],
+    ["Puis-je commander une seule pièce ?", "Le crop top est vendu par 3 ou 5 pièces. Avec l'offre de 5, le prix par pièce est plus bas."],
     ["Et si la taille ne me va pas ?", `Vous avez 7 jours après la réception pour demander un échange de taille ou de couleur. Voir notre <a class="link" href="/retours">politique de retours et d'échanges</a>.`],
     ["Comment vous contacter ?", `Par notre <a class="link" href="/contact">formulaire de contact</a>, disponible ${CONFIG.hours}. Nous vous répondons rapidement, en français ou en arabe.`],
   ].map(([q, a]) => `<details><summary>${q}${icon("chevron-down", 20)}</summary><p>${a}</p></details>`).join(""));

@@ -27,9 +27,8 @@ export const CROP_TOP = {
 
   // Offres : titre affiché, nombre de pièces, prix, ancien prix (barré), étiquette (ou null)
   offers: [
-    { title: "Offre de 3 crop tops", pieces: 3, price: 150, oldPrice: 200, tag: null, image: IMG + "pack-3.webp" },
-    { title: "Offre pour 5 crop tops ⭐", pieces: 5, price: 200, oldPrice: 250, tag: "Recommandé", image: IMG + "pack-5.webp" },
-    { title: "Meilleure offre : 8 crop tops", pieces: 8, price: 320, oldPrice: 400, tag: null, image: IMG + "pack-8.webp" },
+    { title: "Offre de 3 crop tops", pieces: 3, price: 199, oldPrice: null, tag: null, image: IMG + "pack-3.webp" },
+    { title: "Offre pour 5 crop tops ⭐", pieces: 5, price: 299, oldPrice: null, tag: "Recommandé", image: IMG + "pack-5.webp" },
   ],
 
   // Lien de la page produit (à utiliser dans vos publicités)
@@ -53,3 +52,10 @@ export const CROP_TOP = {
     ["Couleurs", "Noir, blanc, rouge, bleu marine, rose, marron"],
   ],
 };
+
+// Économie réelle d'une offre, comparée au prix par pièce de la plus petite offre
+// (calculée toute seule quand vous changez les prix ; 0 = rien à afficher).
+export function saving(offer) {
+  const base = CROP_TOP.offers.reduce((a, o) => (o.pieces < a.pieces ? o : a));
+  return Math.max(0, Math.round((base.price / base.pieces) * offer.pieces - offer.price));
+}

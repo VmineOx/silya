@@ -1,6 +1,6 @@
 // Home page: a general showcase of the store and its product.
 // Ordering happens on the product page (CROP_TOP.url).
-import { CROP_TOP as P } from "../crop-top.js";
+import { CROP_TOP as P, saving } from "../crop-top.js";
 import { $, esc, icon, price, track } from "../ui.js";
 import { initLayout } from "../layout.js";
 import { renderPerks, renderColorList, renderSteps, renderFaq } from "../sections.js";
@@ -23,7 +23,7 @@ $("#spot").innerHTML = `
     <p class="spot__price"><span class="price">Dès ${price(min.price)}</span>${min.oldPrice ? `<s class="price-old">${price(min.oldPrice)}</s>` : ""}<span class="muted">les ${min.pieces} pièces</span></p>
     <p class="lead">${esc(P.intro)}</p>
     <ul class="spot__offers">
-      ${P.offers.map((o) => `<li><strong>${o.pieces} pièces</strong><span>${price(o.price)}</span>${o.oldPrice ? `<s>${price(o.oldPrice)}</s>` : ""}</li>`).join("")}
+      ${P.offers.map((o) => `<li><strong>${o.pieces} pièces${saving(o) ? ` <small class="ofr__save">Économisez ${saving(o)} DH</small>` : ""}</strong><span>${price(o.price)}</span>${o.oldPrice ? `<s>${price(o.oldPrice)}</s>` : ""}</li>`).join("")}
     </ul>
     <ul class="spot__swatches" aria-label="${P.colors.length} couleurs">
       ${P.colors.map((c) => `<li title="${esc(c.name)}" style="background:${c.hex}"></li>`).join("")}

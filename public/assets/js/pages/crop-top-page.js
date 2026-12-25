@@ -1,7 +1,7 @@
 // Crop-top product page: gallery + order form on the page (offers, a color
 // and size per piece, customer details, summary, delivery mode).
 import { CONFIG } from "../config.js";
-import { CROP_TOP as P } from "../crop-top.js";
+import { CROP_TOP as P, saving } from "../crop-top.js";
 import { $, $$, esc, icon, price, track } from "../ui.js";
 import { initLayout } from "../layout.js";
 import { placeOrder, rules, CITIES, SEND_ERROR } from "../order.js";
@@ -75,7 +75,7 @@ $("#pdp").innerHTML = `
               <label class="ofr__head">
                 <input type="radio" name="offer" value="${i}" ${i === state.offer ? "checked" : ""}>
                 <img src="${o.image}" alt="" width="52" height="52">
-                <span class="ofr__title">${esc(o.title)}</span>
+                <span class="ofr__title">${esc(o.title)}${saving(o) ? `<small class="ofr__save">Économisez ${saving(o)} DH</small>` : ""}</span>
                 <span class="ofr__price">${o.oldPrice ? `<s><span class="sr-only">au lieu de </span>${price(o.oldPrice)}</s>` : ""}<strong>${price(o.price)}</strong></span>
               </label>
               <div class="ofr__body" id="ofr-body-${i}"></div>
